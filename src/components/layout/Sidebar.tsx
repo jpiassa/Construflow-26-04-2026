@@ -68,7 +68,9 @@ const SECTIONS = [
       {
         id: 'ativos', label: 'Ativos Operacionais', icon: <Truck size={15} />,
         items: [
-          { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais' },
+          { id: 'equipamentos' as Page, label: 'Equipamentos' },
+          { id: 'ferramentas' as Page, label: 'Ferramentas' },
+          { id: 'maquinas' as Page, label: 'Máquinas' },
         ],
       },
       {
