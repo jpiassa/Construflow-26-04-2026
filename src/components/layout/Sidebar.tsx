@@ -5,9 +5,8 @@ import {
   GitBranch, PieChart, ClipboardList, CheckSquare,
   Package, ShieldAlert, Building2, Users,
   DollarSign, Database, HardHat, Settings,
-  ChevronDown, ChevronLeft, ChevronsUpDown,
-  LogOut, User, Shield, Truck, CreditCard,
-  Maximize2, Minimize2
+  ChevronDown, ChevronLeft, ChevronsDown, ChevronsUp,
+  LogOut, User, Shield, Truck, CreditCard
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Page } from '@/src/types';
@@ -33,7 +32,7 @@ function MoreVertical({ size, className }: { size: number; className?: string })
   );
 }
 
-const ALL_GROUP_IDS = [
+const ALL_IDS = [
   'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
   'financeiro', 'compras', 'faturamento', 'contabilidade',
   'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
@@ -198,16 +197,12 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
 
   const allExpanded = SECTION_IDS.every(id => openGroups.includes(id));
 
-  const handleExpandAll = () => {
-    ALL_GROUP_IDS.forEach(id => {
-      if (!openGroups.includes(id)) toggleGroup(id);
-    });
-  };
-
-  const handleCollapseAll = () => {
-    ALL_GROUP_IDS.forEach(id => {
-      if (openGroups.includes(id)) toggleGroup(id);
-    });
+  const toggleAll = () => {
+    if (allExpanded) {
+      ALL_IDS.forEach(id => { if (openGroups.includes(id)) toggleGroup(id); });
+    } else {
+      ALL_IDS.forEach(id => { if (!openGroups.includes(id)) toggleGroup(id); });
+    }
   };
 
   return (
@@ -221,10 +216,23 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
           <HardHat size={20} className="text-white" />
         </div>
         {!isCollapsed && (
-          <div className="overflow-hidden">
+          <div className="overflow-hidden flex-1">
             <div className="font-bold text-[15px] text-blue-600 leading-none tracking-tight">CONSTRUFLOW</div>
             <div className="text-[10px] text-slate-400 mt-0.5 font-medium">EVOLUTION EMPREENDIMENTOS</div>
           </div>
+        )}
+        {/* Botão sutil expandir/retrair tudo */}
+        {!isCollapsed && (
+          <button
+            onClick={toggleAll}
+            title={allExpanded ? 'Retrair tudo' : 'Expandir tudo'}
+            className="w-6 h-6 flex items-center justify-center rounded-md text-slate-300 hover:text-blue-500 hover:bg-blue-50 transition-all duration-200"
+          >
+            {allExpanded
+              ? <ChevronsUp size={14} />
+              : <ChevronsDown size={14} />
+            }
+          </button>
         )}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
@@ -233,31 +241,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
           <ChevronLeft size={12} className={cn('transition-transform duration-300', isCollapsed && 'rotate-180')} />
         </button>
       </div>
-
-      {/* Expand / Collapse All */}
-      {!isCollapsed && (
-        <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Menu</span>
-          <div className="flex gap-1">
-            <button
-              onClick={handleExpandAll}
-              title="Expandir tudo"
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-200 hover:border-blue-200"
-            >
-              <Maximize2 size={11} />
-              <span>Expandir</span>
-            </button>
-            <button
-              onClick={handleCollapseAll}
-              title="Retrair tudo"
-              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-all border border-slate-200"
-            >
-              <Minimize2 size={11} />
-              <span>Retrair</span>
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-2 scrollbar-thin">
@@ -373,7 +356,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                       {item.label}
                     </button>
                   ))}
-
                 </div>
               )}
             </div>
