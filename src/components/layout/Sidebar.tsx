@@ -5,9 +5,8 @@ import {
   GitBranch, PieChart, ClipboardList, CheckSquare,
   Package, ShieldAlert, Building2, Users,
   DollarSign, Database, HardHat, Settings,
-  ChevronDown, ChevronLeft, ChevronRight,
-  LogOut, User, Shield, Globe, UserPlus,
-  Briefcase, Truck, CreditCard
+  ChevronDown, ChevronLeft,
+  LogOut, User, Shield, Truck, CreditCard
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Page } from '@/src/types';
@@ -33,28 +32,26 @@ function MoreVertical({ size, className }: { size: number; className?: string })
   );
 }
 
-// Estrutura de navegação
-const NAV_SECTIONS = [
+const SECTIONS = [
   {
-    id: 'gerenciamento-section',
-    label: 'GERENCIAMENTO',
+    id: 'gerenciamento',
+    label: 'Gerenciamento',
+    icon: <LayoutDashboard size={16} />,
     type: 'flat' as const,
     items: [
-      { id: 'dashboard' as Page, label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
-      { id: 'indicadores' as Page, label: 'Indicadores', icon: <BarChart3 size={17} /> },
-      { id: 'kanban' as Page, label: 'Kanban', icon: <KanbanIcon size={17} /> },
+      { id: 'dashboard' as Page, label: 'Dashboard', icon: <LayoutDashboard size={15} /> },
+      { id: 'indicadores' as Page, label: 'Indicadores', icon: <BarChart3 size={15} /> },
+      { id: 'kanban' as Page, label: 'Kanban', icon: <KanbanIcon size={15} /> },
     ],
   },
   {
-    id: 'administrativo-section',
-    label: 'ADMINISTRATIVO',
+    id: 'administrativo',
+    label: 'Administrativo',
+    icon: <Wallet size={16} />,
     type: 'grouped' as const,
     groups: [
       {
-        id: 'financeiro',
-        label: 'Financeiro',
-        icon: <Wallet size={17} />,
-        subLabel: 'FINANCEIRO',
+        id: 'financeiro', label: 'Financeiro', icon: <Wallet size={15} />,
         items: [
           { id: 'contas-a-pagar' as Page, label: 'Contas a Pagar' },
           { id: 'fluxo-caixa' as Page, label: 'Fluxo de Caixa' },
@@ -62,29 +59,20 @@ const NAV_SECTIONS = [
         ],
       },
       {
-        id: 'compras',
-        label: 'Compras',
-        icon: <ShoppingCart size={17} />,
-        subLabel: 'COMPRAS',
+        id: 'compras', label: 'Compras', icon: <ShoppingCart size={15} />,
         items: [
           { id: 'pedido-compra' as Page, label: 'Pedido de Compra' },
           { id: 'orcamentos-compras' as Page, label: 'Orçamentos' },
         ],
       },
       {
-        id: 'faturamento',
-        label: 'Faturamento',
-        icon: <Receipt size={17} />,
-        subLabel: 'FATURAMENTO',
+        id: 'faturamento', label: 'Faturamento', icon: <Receipt size={15} />,
         items: [
           { id: 'contas-a-receber' as Page, label: 'Contas a Receber' },
         ],
       },
       {
-        id: 'contabilidade',
-        label: 'Contabilidade',
-        icon: <BookOpen size={17} />,
-        subLabel: 'CONTABILIDADE',
+        id: 'contabilidade', label: 'Contabilidade', icon: <BookOpen size={15} />,
         items: [
           { id: 'certificados' as Page, label: 'Certificados e Certidões' },
         ],
@@ -92,15 +80,13 @@ const NAV_SECTIONS = [
     ],
   },
   {
-    id: 'engenharia-section',
-    label: 'ENGENHARIA',
+    id: 'engenharia',
+    label: 'Engenharia',
+    icon: <HardHat size={16} />,
     type: 'grouped' as const,
     groups: [
       {
-        id: 'planejamento-controle',
-        label: 'Planejamento e Controle',
-        icon: <GitBranch size={17} />,
-        subLabel: 'PLANEJAMENTO E CONTROLE',
+        id: 'planejamento-controle', label: 'Planejamento e Controle', icon: <GitBranch size={15} />,
         items: [
           { id: 'projetos' as Page, label: 'Projetos' },
           { id: 'compatibilizacao' as Page, label: 'Compatibilização' },
@@ -110,10 +96,7 @@ const NAV_SECTIONS = [
         ],
       },
       {
-        id: 'graficos',
-        label: 'Gráficos',
-        icon: <PieChart size={17} />,
-        subLabel: 'GRÁFICOS',
+        id: 'graficos', label: 'Gráficos', icon: <PieChart size={15} />,
         items: [
           { id: 'gantt' as Page, label: 'Gráfico de Gantt' },
           { id: 'curva-s' as Page, label: 'Curva S' },
@@ -124,20 +107,14 @@ const NAV_SECTIONS = [
         ],
       },
       {
-        id: 'rdo-group',
-        label: 'Diário de Obra (RDO)',
-        icon: <ClipboardList size={17} />,
-        subLabel: 'DIÁRIO DE OBRA (RDO)',
+        id: 'rdo-group', label: 'Diário de Obra (RDO)', icon: <ClipboardList size={15} />,
         items: [
           { id: 'rdo' as Page, label: 'Gerenciar RDO' },
           { id: 'rdorelatorio' as Page, label: 'Relatórios' },
         ],
       },
       {
-        id: 'controladoria',
-        label: 'Controladoria',
-        icon: <CheckSquare size={17} />,
-        subLabel: 'CONTROLADORIA',
+        id: 'controladoria', label: 'Controladoria', icon: <CheckSquare size={15} />,
         items: [
           { id: 'controle-qualidade' as Page, label: 'Controle de Qualidade' },
           { id: 'controle-tecnico' as Page, label: 'Controle Técnico' },
@@ -145,20 +122,14 @@ const NAV_SECTIONS = [
         ],
       },
       {
-        id: 'almoxarifado-group',
-        label: 'Almoxarifado',
-        icon: <Package size={17} />,
-        subLabel: 'ALMOXARIFADO',
+        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
         items: [
           { id: 'estoque' as Page, label: 'Estoque' },
           { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque' },
         ],
       },
       {
-        id: 'sesmt',
-        label: 'Segurança (SESMT)',
-        icon: <ShieldAlert size={17} />,
-        subLabel: 'SEGURANÇA (SESMT)',
+        id: 'sesmt', label: 'Segurança (SESMT)', icon: <ShieldAlert size={15} />,
         items: [
           { id: 'ficha-epis' as Page, label: 'Ficha de EPIs' },
           { id: 'dds' as Page, label: 'DDS' },
@@ -173,24 +144,17 @@ const NAV_SECTIONS = [
     ],
   },
   {
-    id: 'configuracoes-section',
-    label: 'CONFIGURAÇÕES',
+    id: 'configuracoes',
+    label: 'Configurações',
+    icon: <Settings size={16} />,
     type: 'mixed' as const,
     groups: [
       {
-        id: 'corporativo',
-        label: 'Corporativo',
-        icon: <Building2 size={17} />,
-        subLabel: 'CORPORATIVO',
-        items: [
-          { id: 'empresas' as Page, label: 'Empresas' },
-        ],
+        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
+        items: [{ id: 'empresas' as Page, label: 'Empresas' }],
       },
       {
-        id: 'rh',
-        label: 'RH',
-        icon: <Users size={17} />,
-        subLabel: 'RH',
+        id: 'rh', label: 'RH', icon: <Users size={15} />,
         items: [
           { id: 'colaboradores' as Page, label: 'Colaboradores' },
           { id: 'funcoes' as Page, label: 'Funções' },
@@ -198,12 +162,12 @@ const NAV_SECTIONS = [
       },
     ],
     flatItems: [
-      { id: 'cdc' as Page, label: 'Centro de Custos', icon: <DollarSign size={17} /> },
-      { id: 'insumos' as Page, label: 'Insumos', icon: <Database size={17} /> },
-      { id: 'obras' as Page, label: 'Obras', icon: <HardHat size={17} /> },
-      { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais', icon: <Truck size={17} /> },
-      { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CreditCard size={17} /> },
-      { id: 'configuracoes' as Page, label: 'Configurações', icon: <Settings size={17} /> },
+      { id: 'cdc' as Page, label: 'Centro de Custos', icon: <DollarSign size={15} /> },
+      { id: 'insumos' as Page, label: 'Insumos', icon: <Database size={15} /> },
+      { id: 'obras' as Page, label: 'Obras', icon: <HardHat size={15} /> },
+      { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais', icon: <Truck size={15} /> },
+      { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CreditCard size={15} /> },
+      { id: 'configuracoes' as Page, label: 'Configurações', icon: <Settings size={15} /> },
     ],
   },
 ];
@@ -218,14 +182,9 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
   const userName = user?.displayName || 'Usuário';
   const userEmail = user?.email || '';
   const userInitials = userName.split(' ').map((n: string) => n[0]).slice(0, 2).join('').toUpperCase();
-  const userRole = 'Dir. de Engenharia';
 
+  const isSectionOpen = (id: string) => openGroups.includes(id);
   const isGroupOpen = (id: string) => openGroups.includes(id);
-
-  const activeItemClass = 'bg-blue-600 text-white font-semibold rounded-lg';
-  const inactiveItemClass = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg';
-  const activeGroupClass = 'text-blue-600 font-semibold';
-  const inactiveGroupClass = 'text-slate-600 hover:bg-slate-50 hover:text-slate-900';
 
   return (
     <aside className={cn(
@@ -253,144 +212,125 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-2 scrollbar-thin">
-        {NAV_SECTIONS.map(section => (
-          <div key={section.id} className="mb-1">
-            {/* Section label */}
-            {!isCollapsed && (
-              <div className="px-4 pt-3 pb-1 text-[10px] font-bold tracking-[1.5px] text-slate-400">
-                {section.label}
-              </div>
-            )}
+        {SECTIONS.map(section => {
+          const sectionOpen = isSectionOpen(section.id);
+          return (
+            <div key={section.id} className="mb-1 px-2">
 
-            {/* FLAT items (Gerenciamento) */}
-            {section.type === 'flat' && (section as any).items.map((item: any) => (
-              <div key={item.id} className="px-2">
-                <button
-                  onClick={() => setActivePage(item.id)}
-                  className={cn(
-                    'w-full flex items-center gap-3 px-3 py-2 text-[13px] transition-all duration-150 mb-0.5',
-                    activePage === item.id ? activeItemClass : inactiveItemClass
-                  )}
-                >
-                  <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>
-                    {item.icon}
-                  </span>
-                  {!isCollapsed && <span>{item.label}</span>}
-                </button>
-              </div>
-            ))}
-
-            {/* GROUPED items (Administrativo, Engenharia) */}
-            {section.type === 'grouped' && (section as any).groups.map((group: any) => (
-              <div key={group.id} className="px-2">
-                <button
-                  onClick={() => toggleGroup(group.id)}
-                  className={cn(
-                    'w-full flex items-center gap-3 px-3 py-2 text-[13px] transition-all duration-150 rounded-lg mb-0.5',
-                    isGroupOpen(group.id) ? activeGroupClass : inactiveGroupClass
-                  )}
-                >
-                  <span className={cn('shrink-0', isGroupOpen(group.id) ? 'text-blue-600' : 'text-slate-400')}>
-                    {group.icon}
-                  </span>
-                  {!isCollapsed && (
-                    <>
-                      <span className="flex-1 text-left">{group.label}</span>
-                      <ChevronDown
-                        size={14}
-                        className={cn('text-slate-400 transition-transform duration-200', isGroupOpen(group.id) && 'rotate-180 text-blue-600')}
-                      />
-                    </>
-                  )}
-                </button>
-
-                {/* Subitems */}
-                {!isCollapsed && isGroupOpen(group.id) && (
-                  <div className="mb-1 pl-2">
-                    {group.items.map((item: any) => (
-                      <button
-                        key={item.id}
-                        onClick={() => setActivePage(item.id)}
-                        className={cn(
-                          'w-full flex items-center px-3 py-1.5 text-[12.5px] transition-all duration-150 rounded-lg mb-0.5',
-                          activePage === item.id
-                            ? 'bg-slate-100 text-slate-900 font-semibold'
-                            : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
-                        )}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
+              {/* Section header — botão destacado e clicável */}
+              <button
+                onClick={() => toggleGroup(section.id)}
+                className={cn(
+                  'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[12px] font-bold tracking-wide uppercase transition-all duration-200',
+                  sectionOpen
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                 )}
-              </div>
-            ))}
+              >
+                <span className={cn('shrink-0', sectionOpen ? 'text-white' : 'text-slate-500')}>
+                  {section.icon}
+                </span>
+                {!isCollapsed && (
+                  <>
+                    <span className="flex-1 text-left">{section.label}</span>
+                    <ChevronDown
+                      size={14}
+                      className={cn('transition-transform duration-200', sectionOpen ? 'rotate-180 text-white' : 'text-slate-400')}
+                    />
+                  </>
+                )}
+              </button>
 
-            {/* MIXED items (Configurações — grupos + itens simples) */}
-            {section.type === 'mixed' && (
-              <>
-                {(section as any).groups.map((group: any) => (
-                  <div key={group.id} className="px-2">
+              {/* Section content */}
+              {!isCollapsed && sectionOpen && (
+                <div className="mt-1 mb-2 border-l-2 border-blue-100 ml-4 pl-2">
+
+                  {/* FLAT items (Gerenciamento) */}
+                  {section.type === 'flat' && (section as any).items.map((item: any) => (
                     <button
-                      onClick={() => toggleGroup(group.id)}
-                      className={cn(
-                        'w-full flex items-center gap-3 px-3 py-2 text-[13px] transition-all duration-150 rounded-lg mb-0.5',
-                        isGroupOpen(group.id) ? activeGroupClass : inactiveGroupClass
-                      )}
-                    >
-                      <span className={cn('shrink-0', isGroupOpen(group.id) ? 'text-blue-600' : 'text-slate-400')}>
-                        {group.icon}
-                      </span>
-                      {!isCollapsed && (
-                        <>
-                          <span className="flex-1 text-left">{group.label}</span>
-                          <ChevronDown
-                            size={14}
-                            className={cn('text-slate-400 transition-transform duration-200', isGroupOpen(group.id) && 'rotate-180 text-blue-600')}
-                          />
-                        </>
-                      )}
-                    </button>
-                    {!isCollapsed && isGroupOpen(group.id) && (
-                      <div className="mb-1 pl-2">
-                        {group.items.map((item: any) => (
-                          <button
-                            key={item.id}
-                            onClick={() => setActivePage(item.id)}
-                            className={cn(
-                              'w-full flex items-center px-3 py-1.5 text-[12.5px] transition-all duration-150 rounded-lg mb-0.5',
-                              activePage === item.id
-                                ? 'bg-slate-100 text-slate-900 font-semibold'
-                                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
-                            )}
-                          >
-                            {item.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {(section as any).flatItems.map((item: any) => (
-                  <div key={item.id} className="px-2">
-                    <button
+                      key={item.id}
                       onClick={() => setActivePage(item.id)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-3 py-2 text-[13px] transition-all duration-150 mb-0.5',
-                        activePage === item.id ? activeItemClass : inactiveItemClass
+                        'w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
+                        activePage === item.id
+                          ? 'bg-blue-600 text-white font-semibold'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                       )}
                     >
                       <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>
                         {item.icon}
                       </span>
-                      {!isCollapsed && <span>{item.label}</span>}
+                      {item.label}
                     </button>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        ))}
+                  ))}
+
+                  {/* GROUPED items */}
+                  {(section.type === 'grouped' || section.type === 'mixed') && (section as any).groups?.map((group: any) => (
+                    <div key={group.id}>
+                      <button
+                        onClick={() => toggleGroup(group.id)}
+                        className={cn(
+                          'w-full flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
+                          isGroupOpen(group.id)
+                            ? 'text-blue-600 font-semibold bg-blue-50'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        )}
+                      >
+                        <span className={cn('shrink-0', isGroupOpen(group.id) ? 'text-blue-600' : 'text-slate-400')}>
+                          {group.icon}
+                        </span>
+                        <span className="flex-1 text-left">{group.label}</span>
+                        <ChevronDown
+                          size={13}
+                          className={cn('text-slate-400 transition-transform duration-200', isGroupOpen(group.id) && 'rotate-180 text-blue-500')}
+                        />
+                      </button>
+
+                      {isGroupOpen(group.id) && (
+                        <div className="pl-4 mb-1">
+                          {group.items.map((item: any) => (
+                            <button
+                              key={item.id}
+                              onClick={() => setActivePage(item.id)}
+                              className={cn(
+                                'w-full flex items-center px-3 py-1.5 text-[12.5px] rounded-lg transition-all duration-150 mb-0.5',
+                                activePage === item.id
+                                  ? 'bg-blue-50 text-blue-700 font-semibold'
+                                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                              )}
+                            >
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  {/* Flat items dentro de mixed (Configurações) */}
+                  {section.type === 'mixed' && (section as any).flatItems?.map((item: any) => (
+                    <button
+                      key={item.id}
+                      onClick={() => setActivePage(item.id)}
+                      className={cn(
+                        'w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
+                        activePage === item.id
+                          ? 'bg-blue-600 text-white font-semibold'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      )}
+                    >
+                      <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>
+                        {item.icon}
+                      </span>
+                      {item.label}
+                    </button>
+                  ))}
+
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       {/* User */}
@@ -409,7 +349,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
             <>
               <div className="flex-1 min-w-0 overflow-hidden">
                 <div className="text-[12px] font-bold text-slate-800 truncate">{userName}</div>
-                <div className="text-[10px] text-slate-400 truncate">{userRole}</div>
+                <div className="text-[10px] text-slate-400 truncate">Dir. de Engenharia</div>
               </div>
               <MoreVertical size={14} className="text-slate-400 shrink-0" />
             </>
