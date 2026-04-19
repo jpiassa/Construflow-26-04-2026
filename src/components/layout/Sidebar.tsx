@@ -82,6 +82,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
             { id: 'contas-pagar', label: 'Contas a Pagar' },
             { id: 'fluxo-caixa', label: 'Fluxo de Caixa' },
             { id: 'grafico-financeiro', label: 'Gráfico Financeiro' },
+            { id: 'cdc', label: 'Centro de Custos' },
           ]
         },
         {
@@ -176,7 +177,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
       items: [
         { id: 'corporativo', label: 'Corporativo' },
         { id: 'colaboradores', label: 'RH' },
-        { id: 'cdc', label: 'Centro de Custos' },
         { id: 'insumos', label: 'Insumos' },
         { id: 'obras', label: 'Obras' },
         { id: 'ativos-operacionais', label: 'Ativos Operacionais' },
