@@ -1,21 +1,11 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  BarChart3, 
-  Kanban as KanbanIcon, 
-  Settings, 
-  ChevronLeft, 
-  ChevronDown, 
+import {
+  LayoutDashboard,
+  Settings,
+  ChevronLeft,
+  ChevronDown,
   HardHat,
-  Building2,
-  Users,
-  Wrench,
-  Tractor,
-  Boxes,
-  Network,
   Landmark,
-  FileText,
-  History,
   LogOut,
   User,
   Shield
@@ -44,16 +34,16 @@ interface NavGroup {
 
 function MoreVertical({ size, className }: { size: number, className?: string }) {
   return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width={size} 
-      height={size} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
     >
       <circle cx="12" cy="12" r="1" />
@@ -78,83 +68,105 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
         { id: 'dashboard', label: 'Dashboard' },
         { id: 'indicadores', label: 'Indicadores' },
         { id: 'kanban', label: 'Kanban' },
-        { id: 'notificacoes', label: 'Notificações' },
+      ]
+    },
+    {
+      id: 'administrativo',
+      label: 'Administrativo',
+      icon: <Landmark size={18} />,
+      items: [],
+      subGroups: [
+        {
+          label: 'Financeiro',
+          items: [
+            { id: 'contas-pagar', label: 'Contas a Pagar' },
+            { id: 'fluxo-caixa', label: 'Fluxo de Caixa' },
+            { id: 'grafico-financeiro', label: 'Gráfico Financeiro' },
+          ]
+        },
+        {
+          label: 'Compras',
+          items: [
+            { id: 'pedido-compra', label: 'Pedido de Compra' },
+            { id: 'orcamentos', label: 'Orçamentos' },
+          ]
+        },
+        {
+          label: 'Faturamento',
+          items: [
+            { id: 'contas-receber', label: 'Contas a Receber' },
+          ]
+        },
+        {
+          label: 'Contabilidade',
+          items: [
+            { id: 'certificados', label: 'Certificados e Certidões' },
+          ]
+        },
       ]
     },
     {
       id: 'engenharia',
       label: 'Engenharia',
       icon: <HardHat size={18} />,
-      items: [
-        { id: 'rdo', label: 'Diário de Obra' },
-        { id: 'rdorelatorio', label: 'Relatórios RDO' },
-        { id: 'planejamento', label: 'Planejamento' },
-      ]
-    },
-    {
-      id: 'suprimentos',
-      label: 'Suprimentos',
-      icon: <Boxes size={18} />,
-      items: [
-        { id: 'almoxarifado', label: 'Almoxarifado' },
-        { id: 'compras', label: 'Compras' },
-        { id: 'fornecedores', label: 'Fornecedores' },
-      ]
-    },
-    {
-      id: 'financeiro',
-      label: 'Financeiro',
-      icon: <Landmark size={18} />,
-      items: [
-        { id: 'cdc', label: 'Centro de Custos' },
-        { id: 'fluxo-caixa', label: 'Fluxo de Caixa' },
-      ]
-    },
-    {
-      id: 'rh',
-      label: 'Recursos Humanos',
-      icon: <Users size={18} />,
-      items: [
-        { id: 'colaboradores', label: 'Colaboradores' },
-        { id: 'funcoes', label: 'Funções' },
-        { id: 'treinamentos', label: 'Treinamentos' },
-      ]
-    },
-    {
-      id: 'ativos',
-      label: 'Ativos',
-      icon: <Tractor size={18} />,
-      items: [
-        { id: 'maquinas', label: 'Máquinas' },
-        { id: 'equipamentos', label: 'Equipamentos' },
-        { id: 'ferramentas', label: 'Ferramentas' },
-      ]
-    },
-    {
-      id: 'manutencao',
-      label: 'Manutenção',
-      icon: <Wrench size={18} />,
-      items: [
-        { id: 'manutencao-preventiva', label: 'Preventiva' },
-        { id: 'manutencao-corretiva', label: 'Corretiva' },
-      ]
-    },
-    {
-      id: 'documentos',
-      label: 'Documentos',
-      icon: <FileText size={18} />,
-      items: [
-        { id: 'documentos-projetos', label: 'Projetos' },
-        { id: 'documentos-contratos', label: 'Contratos' },
-      ]
-    },
-    {
-      id: 'corporativo',
-      label: 'Corporativo',
-      icon: <Building2 size={18} />,
-      items: [
-        { id: 'empresas', label: 'Empresas' },
-        { id: 'obras', label: 'Obras' },
+      items: [],
+      subGroups: [
+        {
+          label: 'Planejamento e Controle',
+          items: [
+            { id: 'projetos', label: 'Projetos' },
+            { id: 'compatibilizacao', label: 'Compatibilização' },
+            { id: 'orcamentos-eng', label: 'Orçamentos' },
+            { id: 'cronograma-fisico', label: 'Cronograma Físico' },
+            { id: 'cronograma-fisico-financeiro', label: 'Cronograma Físico-Financeiro' },
+          ]
+        },
+        {
+          label: 'Gráficos',
+          items: [
+            { id: 'gantt', label: 'Gantt' },
+            { id: 'curva-s', label: 'Curva S' },
+            { id: 'curva-abc', label: 'Curva ABC' },
+            { id: 'desempenho-pxr', label: 'Desempenho P x R' },
+            { id: 'histograma', label: 'Histograma' },
+            { id: 'produtividade', label: 'Produtividade' },
+          ]
+        },
+        {
+          label: 'Diário de Obra RDO',
+          items: [
+            { id: 'rdo', label: 'Gerenciar RDO' },
+            { id: 'rdorelatorio', label: 'Relatórios' },
+          ]
+        },
+        {
+          label: 'Controladoria',
+          items: [
+            { id: 'controle-qualidade', label: 'Controle de Qualidade' },
+            { id: 'controle-tecnico', label: 'Controle Técnico' },
+            { id: 'medicoes', label: 'Medições' },
+          ]
+        },
+        {
+          label: 'Almoxarifado',
+          items: [
+            { id: 'almoxarifado', label: 'Estoque' },
+            { id: 'relatorio-estoque', label: 'Relatório de Estoque' },
+          ]
+        },
+        {
+          label: 'Segurança SESMT',
+          items: [
+            { id: 'ficha-epis', label: 'Ficha de EPIs' },
+            { id: 'dds', label: 'DDS' },
+            { id: 'risco-zero', label: 'Risco Zero' },
+            { id: 'cat', label: 'CAT' },
+            { id: 'pgr', label: 'PGR' },
+            { id: 'pcmso', label: 'PCMSO' },
+            { id: 'ltcat', label: 'LTCAT' },
+            { id: 'pgrcc', label: 'PGRCC' },
+          ]
+        },
       ]
     },
     {
@@ -162,11 +174,16 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
       label: 'Configurações',
       icon: <Settings size={18} />,
       items: [
-        { id: 'perfil', label: 'Perfil' },
-        { id: 'usuarios', label: 'Usuários' },
-        { id: 'logs', label: 'Logs do Sistema' },
+        { id: 'corporativo', label: 'Corporativo' },
+        { id: 'colaboradores', label: 'RH' },
+        { id: 'cdc', label: 'Centro de Custos' },
+        { id: 'insumos', label: 'Insumos' },
+        { id: 'obras', label: 'Obras' },
+        { id: 'ativos-operacionais', label: 'Ativos Operacionais' },
+        { id: 'planos-assinatura', label: 'Planos de Assinatura' },
+        { id: 'configuracoes-geral', label: 'Configurações' },
       ]
-    }
+    },
   ];
 
   return (
@@ -185,7 +202,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
             <div className="text-[9px] text-text-muted tracking-[1.5px] uppercase mt-1 truncate font-bold">Novo Centro de Custos</div>
           </div>
         )}
-        <button 
+        <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           title={isCollapsed ? "Expandir Menu" : "Recolher Menu"}
           className="absolute top-1/2 right-[-14px] -translate-y-1/2 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center cursor-pointer text-text-muted text-[11px] transition-all hover:bg-accent-primary/10 hover:text-accent-primary z-[101] shadow-sm"
@@ -198,7 +215,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
       <nav className="flex-1 overflow-y-auto py-4 scrollbar-thin">
         {navGroups.map(group => (
           <div key={group.id} className="mb-1 px-3">
-            <button 
+            <button
               onClick={() => toggleGroup(group.id)}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 group",
@@ -216,37 +233,37 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                 </>
               )}
             </button>
-            
+
             {!isCollapsed && openGroups.includes(group.id) && (
               <div className="mt-1 ml-4 border-l border-slate-100 space-y-0.5">
                 {group.items.map(item => (
-                  <button 
+                  <button
                     key={item.id}
                     onClick={() => setActivePage(item.id)}
                     className={cn(
                       "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
-                      activePage === item.id 
-                        ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]" 
+                      activePage === item.id
+                        ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
                         : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
                     )}
                   >
                     {item.label}
                   </button>
                 ))}
-                
+
                 {group.subGroups?.map(sub => (
                   <div key={sub.label} className="mt-3">
                     <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400 flex items-center gap-2">
                       {sub.label}
                     </div>
                     {sub.items.map(item => (
-                      <button 
+                      <button
                         key={item.id}
                         onClick={() => setActivePage(item.id)}
                         className={cn(
                           "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
-                          activePage === item.id 
-                            ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]" 
+                          activePage === item.id
+                            ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
                             : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
                         )}
                       >
@@ -265,7 +282,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
 
       {/* User */}
       <div className="p-4 border-t border-slate-100 shrink-0 relative" ref={userMenuRef}>
-        <div 
+        <div
           onClick={() => setShowUserMenu(!showUserMenu)}
           className={cn(
             "flex items-center gap-3 p-2 rounded-2xl transition-all hover:bg-slate-50 cursor-pointer group border border-transparent hover:border-slate-100",
@@ -304,7 +321,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                 <div className="text-[10px] text-text-muted font-medium truncate">jpiassa@gmail.com</div>
               </div>
               <div className="p-2">
-                <button 
+                <button
                   onClick={() => { setActivePage('perfil'); setShowUserMenu(false); }}
                   title="Ver Meu Perfil"
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-text-secondary hover:bg-slate-50 hover:text-accent-primary transition-all"
@@ -312,7 +329,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                   <User size={14} />
                   <span>Meu Perfil</span>
                 </button>
-                <button 
+                <button
                   onClick={() => { setActivePage('usuarios'); setShowUserMenu(false); }}
                   title="Gerenciar Permissões"
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-text-secondary hover:bg-slate-50 hover:text-accent-primary transition-all"
@@ -321,7 +338,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                   <span>Permissões</span>
                 </button>
                 <div className="h-[1px] bg-slate-100 my-2" />
-                <button 
+                <button
                   title="Sair do Sistema"
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-red-500 hover:bg-red-50 transition-all font-bold"
                 >

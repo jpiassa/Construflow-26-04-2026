@@ -1,34 +1,80 @@
-export type Page = 
-  | 'dashboard' 
-  | 'indicadores' 
-  | 'kanban' 
-  | 'obras' 
-  | 'empresas' 
-  | 'colaboradores' 
-  | 'funcoes' 
-  | 'almoxarifado' 
-  | 'maquinas' 
-  | 'equipamentos' 
-  | 'ferramentas' 
-  | 'cdc' 
+export type Page =
+  | 'dashboard'
+  | 'indicadores'
+  | 'kanban'
+  // Administrativo - Financeiro
+  | 'contas-pagar'
+  | 'fluxo-caixa'
+  | 'grafico-financeiro'
+  // Administrativo - Compras
+  | 'pedido-compra'
+  | 'orcamentos'
+  // Administrativo - Faturamento
+  | 'contas-receber'
+  // Administrativo - Contabilidade
+  | 'certificados'
+  // Engenharia - Planejamento e Controle
+  | 'projetos'
+  | 'compatibilizacao'
+  | 'orcamentos-eng'
+  | 'cronograma-fisico'
+  | 'cronograma-fisico-financeiro'
+  // Engenharia - Gráficos
+  | 'gantt'
+  | 'curva-s'
+  | 'curva-abc'
+  | 'desempenho-pxr'
+  | 'histograma'
+  | 'produtividade'
+  // Engenharia - RDO
   | 'rdo'
   | 'rdorelatorio'
   | 'rdo-entry'
   | 'rdo-mensal'
-  | 'planejamento'
+  // Engenharia - Controladoria
+  | 'controle-qualidade'
+  | 'controle-tecnico'
+  | 'medicoes'
+  // Engenharia - Almoxarifado
+  | 'almoxarifado'
+  | 'relatorio-estoque'
+  // Engenharia - Segurança SESMT
+  | 'ficha-epis'
+  | 'dds'
+  | 'risco-zero'
+  | 'cat'
+  | 'pgr'
+  | 'pcmso'
+  | 'ltcat'
+  | 'pgrcc'
+  // Configurações
+  | 'corporativo'
+  | 'colaboradores'
+  | 'cdc'
+  | 'insumos'
+  | 'obras'
+  | 'ativos-operacionais'
+  | 'planos-assinatura'
+  | 'configuracoes-geral'
+  // Legado / outros
+  | 'empresas'
+  | 'funcoes'
+  | 'maquinas'
+  | 'equipamentos'
+  | 'ferramentas'
   | 'compras'
   | 'fornecedores'
-  | 'fluxo-caixa'
   | 'treinamentos'
-  | 'perfil'
-  | 'usuarios'
-  | 'logs'
+  | 'planejamento'
   | 'manutencao-preventiva'
   | 'manutencao-corretiva'
   | 'documentos-projetos'
   | 'documentos-contratos'
   | 'clima'
-  | 'notificacoes';
+  | 'notificacoes'
+  | 'perfil'
+  | 'usuarios'
+  | 'logs';
 
 export interface Obra {
   id: string;
