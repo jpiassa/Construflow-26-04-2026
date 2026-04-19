@@ -26,6 +26,7 @@ import { RDOMensalView } from '@/src/components/views/RDOMensal';
 import { ClimaView } from '@/src/components/views/Clima';
 import { NotificacoesView } from '@/src/components/views/Notificacoes';
 import { ContasAPagarView } from '@/src/components/views/ContasAPagar';
+import { FluxoCaixaView } from '@/src/components/views/FluxoCaixa';
 import { Page } from '@/src/types';
 import { cn } from '@/src/lib/utils';
 import { WeatherData, fetchWeatherByCity } from '@/src/services/weatherService';
@@ -160,6 +161,8 @@ function AppContent() {
         return <NotificacoesView notifications={notifications} setNotifications={setNotifications} />;
       case 'contas-a-pagar':
         return <ContasAPagarView />;
+      case 'fluxo-caixa':
+        return <FluxoCaixaView />;
       default:
         return (
           <div className="flex flex-col items-center justify-center h-[60vh] text-text-muted">
