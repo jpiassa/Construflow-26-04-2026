@@ -59,11 +59,16 @@ const SECTIONS = [
     type: 'grouped' as const,
     groups: [
       {
-        id: 'financeiro', label: 'Financeiro', icon: <Wallet size={15} />,
+        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
         items: [
-          { id: 'contas-a-pagar' as Page, label: 'Contas a Pagar' },
-          { id: 'fluxo-caixa' as Page, label: 'Fluxo de Caixa' },
-          { id: 'grafico-financeiro' as Page, label: 'Gráfico Financeiro' },
+          { id: 'estoque' as Page, label: 'Estoque' },
+          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque' },
+        ],
+      },
+      {
+        id: 'ativos', label: 'Ativos Operacionais', icon: <Truck size={15} />,
+        items: [
+          { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais' },
         ],
       },
       {
@@ -75,21 +80,9 @@ const SECTIONS = [
         ],
       },
       {
-        id: 'faturamento', label: 'Faturamento', icon: <Receipt size={15} />,
-        items: [
-          { id: 'contas-a-receber' as Page, label: 'Contas a Receber' },
-        ],
-      },
-      {
         id: 'contabilidade', label: 'Contabilidade', icon: <BookOpen size={15} />,
         items: [
           { id: 'certificados' as Page, label: 'Certificados e Certidões' },
-        ],
-      },
-      {
-        id: 'ativos', label: 'Ativos Operacionais', icon: <Truck size={15} />,
-        items: [
-          { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais' },
         ],
       },
       {
@@ -101,10 +94,17 @@ const SECTIONS = [
         ],
       },
       {
-        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
+        id: 'faturamento', label: 'Faturamento', icon: <Receipt size={15} />,
         items: [
-          { id: 'estoque' as Page, label: 'Estoque' },
-          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque' },
+          { id: 'contas-a-receber' as Page, label: 'Contas a Receber' },
+        ],
+      },
+      {
+        id: 'financeiro', label: 'Financeiro', icon: <Wallet size={15} />,
+        items: [
+          { id: 'contas-a-pagar' as Page, label: 'Contas a Pagar' },
+          { id: 'fluxo-caixa' as Page, label: 'Fluxo de Caixa' },
+          { id: 'grafico-financeiro' as Page, label: 'Gráfico Financeiro' },
         ],
       },
     ],
@@ -116,15 +116,18 @@ const SECTIONS = [
     type: 'grouped' as const,
     groups: [
       {
-        id: 'planejamento-controle', label: 'Planejamento e Controle', icon: <GitBranch size={15} />,
+        id: 'controladoria', label: 'Controladoria', icon: <CheckSquare size={15} />,
         items: [
-          { id: 'projetos' as Page, label: 'Projetos' },
-          { id: 'compatibilizacao' as Page, label: 'Compatibilização' },
-          { id: 'orcamentos-engenharia' as Page, label: 'Orçamentos' },
-          { id: 'cronograma-fisico' as Page, label: 'Cronograma Físico' },
-          { id: 'cronograma-fisico-financeiro' as Page, label: 'Cronograma Físico-Financ.' },
-          { id: 'obras' as Page, label: 'Obras' },
-          { id: 'cdc' as Page, label: 'Centro de Custos' },
+          { id: 'controle-qualidade' as Page, label: 'Controle de Qualidade' },
+          { id: 'controle-tecnico' as Page, label: 'Controle Técnico' },
+          { id: 'medicoes' as Page, label: 'Medições' },
+        ],
+      },
+      {
+        id: 'rdo-group', label: 'Diário de Obra (RDO)', icon: <ClipboardList size={15} />,
+        items: [
+          { id: 'rdo' as Page, label: 'Gerenciar RDO' },
+          { id: 'rdorelatorio' as Page, label: 'Relatórios' },
         ],
       },
       {
@@ -139,18 +142,15 @@ const SECTIONS = [
         ],
       },
       {
-        id: 'rdo-group', label: 'Diário de Obra (RDO)', icon: <ClipboardList size={15} />,
+        id: 'planejamento-controle', label: 'Planejamento e Controle', icon: <GitBranch size={15} />,
         items: [
-          { id: 'rdo' as Page, label: 'Gerenciar RDO' },
-          { id: 'rdorelatorio' as Page, label: 'Relatórios' },
-        ],
-      },
-      {
-        id: 'controladoria', label: 'Controladoria', icon: <CheckSquare size={15} />,
-        items: [
-          { id: 'controle-qualidade' as Page, label: 'Controle de Qualidade' },
-          { id: 'controle-tecnico' as Page, label: 'Controle Técnico' },
-          { id: 'medicoes' as Page, label: 'Medições' },
+          { id: 'projetos' as Page, label: 'Projetos' },
+          { id: 'compatibilizacao' as Page, label: 'Compatibilização' },
+          { id: 'orcamentos-engenharia' as Page, label: 'Orçamentos' },
+          { id: 'cronograma-fisico' as Page, label: 'Cronograma Físico' },
+          { id: 'cronograma-fisico-financeiro' as Page, label: 'Cronograma Físico-Financ.' },
+          { id: 'obras' as Page, label: 'Obras' },
+          { id: 'cdc' as Page, label: 'Centro de Custos' },
         ],
       },
       {
