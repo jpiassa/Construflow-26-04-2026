@@ -34,9 +34,9 @@ function MoreVertical({ size, className }: { size: number; className?: string })
 
 const ALL_IDS = [
   'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
-  'financeiro', 'compras', 'faturamento', 'contabilidade',
+  'financeiro', 'compras', 'faturamento', 'contabilidade', 'ativos',
   'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
-  'almoxarifado-group', 'sesmt', 'corporativo', 'rh',
+  'almoxarifado-group', 'sesmt', 'corporativo',
 ];
 
 const SECTION_IDS = ['gerenciamento', 'administrativo', 'engenharia', 'configuracoes'];
@@ -86,6 +86,12 @@ const SECTIONS = [
           { id: 'certificados' as Page, label: 'Certificados e Certidões' },
         ],
       },
+      {
+        id: 'ativos', label: 'Ativos Operacionais', icon: <Truck size={15} />,
+        items: [
+          { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais' },
+        ],
+      },
     ],
   },
   {
@@ -102,6 +108,8 @@ const SECTIONS = [
           { id: 'orcamentos-engenharia' as Page, label: 'Orçamentos' },
           { id: 'cronograma-fisico' as Page, label: 'Cronograma Físico' },
           { id: 'cronograma-fisico-financeiro' as Page, label: 'Cronograma Físico-Financ.' },
+          { id: 'obras' as Page, label: 'Obras' },
+          { id: 'cdc' as Page, label: 'Centro de Custos' },
         ],
       },
       {
@@ -160,21 +168,15 @@ const SECTIONS = [
     groups: [
       {
         id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
-        items: [{ id: 'empresas' as Page, label: 'Empresas' }],
-      },
-      {
-        id: 'rh', label: 'RH', icon: <Users size={15} />,
         items: [
+          { id: 'empresas' as Page, label: 'Empresas' },
           { id: 'colaboradores' as Page, label: 'Colaboradores' },
           { id: 'funcoes' as Page, label: 'Funções' },
         ],
       },
     ],
     flatItems: [
-      { id: 'cdc' as Page, label: 'Centro de Custos', icon: <DollarSign size={15} /> },
       { id: 'insumos' as Page, label: 'Insumos', icon: <Database size={15} /> },
-      { id: 'obras' as Page, label: 'Obras', icon: <HardHat size={15} /> },
-      { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais', icon: <Truck size={15} /> },
       { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CreditCard size={15} /> },
       { id: 'configuracoes' as Page, label: 'Configurações', icon: <Settings size={15} /> },
     ],
