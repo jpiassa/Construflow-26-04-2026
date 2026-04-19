@@ -243,23 +243,26 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
               onClick={() => toggleGroup(group.id)}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 group",
-                openGroups.includes(group.id) ? "bg-slate-50 text-accent-primary font-bold" : "text-text-secondary hover:bg-slate-50 hover:text-accent-primary"
+                openGroups.includes(group.id) ? "bg-[#1e40af] text-white font-bold" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
               )}
             >
               <span className={cn(
                 "transition-colors shrink-0",
-                openGroups.includes(group.id) ? "text-accent-primary" : "text-text-muted group-hover:text-accent-primary"
+                openGroups.includes(group.id) ? "text-white" : "text-slate-500 group-hover:text-slate-700"
               )}>{group.icon}</span>
               {!isCollapsed && (
                 <>
                   <span className="flex-1 text-left tracking-tight">{group.label}</span>
-                  <ChevronDown size={12} className={cn("transition-transform duration-300 opacity-50", openGroups.includes(group.id) && "rotate-180 opacity-100")} />
+                  <ChevronDown size={12} className={cn(
+                    "transition-transform duration-300",
+                    openGroups.includes(group.id) ? "rotate-180 opacity-80" : "opacity-40"
+                  )} />
                 </>
               )}
             </button>
 
             {!isCollapsed && openGroups.includes(group.id) && (
-              <div className="mt-1 ml-4 border-l border-slate-100 space-y-0.5">
+              <div className="mt-1 space-y-0.5">
                 {group.subGroups?.map(sub => (
                   <div key={sub.label} className="mt-3">
                     <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400">
@@ -270,10 +273,10 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                         key={item.id}
                         onClick={() => setActivePage(item.id)}
                         className={cn(
-                          "w-full flex items-center gap-2 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                          "w-full flex items-center gap-2 pl-4 pr-3 py-2 text-left text-xs transition-all rounded-xl",
                           activePage === item.id
-                            ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
-                            : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
+                            ? "bg-[#1e40af] text-white font-bold rounded-xl"
+                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                         )}
                       >
                         {item.icon && <span className="shrink-0 opacity-70">{item.icon}</span>}
@@ -288,7 +291,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                     key={item.id}
                     onClick={() => setActivePage(item.id)}
                     className={cn(
-                      "w-full flex items-center gap-2 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                      "w-full flex items-center gap-2 pl-4 pr-3 py-2 text-left text-xs transition-all rounded-xl",
                       activePage === item.id
                         ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
                         : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
