@@ -1,0 +1,162 @@
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: planningBases
+    // Document ID: baseId
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required, max 100 chars)
+    //   - description: string (optional, max 500 chars)
+    //   - isDefault: boolean (required)
+    //   - createdAt: string (required, ISO 8601)
+    //
+    // Collection: costCenters
+    // Document ID: costCenterId (code)
+    // Fields:
+    //   - code: string (required, max 20 chars)
+    //   - name: string (required, max 100 chars)
+    //   - percentage: number (required, 0-100)
+    //
+    // Collection: workStages
+    // Document ID: workStageId (code)
+    // Fields:
+    //   - code: string (required, max 20 chars)
+    //   - costCenterCode: string (required, max 20 chars)
+    //   - name: string (required, max 100 chars)
+    //   - percentage: number (required, 0-100)
+    //
+    // Collection: users
+    // Document ID: uid
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - role: string (required, ['admin', 'user'])
+    //   - name: string (optional)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "jpiassa@gmail.com" && request.auth.token.email_verified == true ||
+         request.auth.uid == "ip3CPLisUEdC2Hv6HE2m0bCSDIg1" ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        (dateStr == "" ||
+         dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$") ||
+         dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$"));
+    }
+
+    // Domain Validators
+    function isValidPlanningBase(data) {
+      return hasRequiredFields(['id', 'code', 'name', 'isDefault', 'createdAt', 'type']) &&
+             data.id is string && data.id.size() > 0 && data.id.size() <= 50 &&
+             data.code is string && data.code.size() > 0 && data.code.size() <= 20 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 500)) &&
+             data.isDefault is bool &&
+             data.type in ['cc', 'budget', 'schedule'] &&
+             isValidDateString(data.createdAt) &&
+             (!('hideMetrics' in data) || data.hideMetrics is bool) &&
+             (!('obraId' in data) || data.obraId is string) &&
+             (!('bdi' in data) || data.bdi is number) &&
+             (!('bdiConfig' in data) || data.bdiConfig is map);
+    }
+
+    function isValidCostCenter(data) {
+      return hasRequiredFields(['code', 'name']) &&
+             data.code is string && data.code.size() > 0 && data.code.size() <= 64 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 255 &&
+             (!('percentage' in data) || (data.percentage is number && data.percentage >= -1 && data.percentage <= 101)) &&
+             (!('unit' in data) || (data.unit is string && data.unit.size() <= 50)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+             (!('createdAt' in data) || isValidDateString(data.createdAt)) &&
+             (!('updatedAt' in data) || isValidDateString(data.updatedAt));
+    }
+
+    function isValidWorkStage(data) {
+      return hasRequiredFields(['code', 'costCenterCode', 'name']) &&
+             data.code is string && data.code.size() > 0 && data.code.size() <= 64 &&
+             data.costCenterCode is string && data.costCenterCode.size() > 0 && data.costCenterCode.size() <= 64 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 255 &&
+             (!('percentage' in data) || (data.percentage is number && data.percentage >= -1 && data.percentage <= 101)) &&
+             (!('quantity' in data) || data.quantity is number) &&
+             (!('unit' in data) || (data.unit is string && data.unit.size() <= 50)) &&
+             (!('unitPrice' in data) || data.unitPrice is number) &&
+             (!('totalPrice' in data) || data.totalPrice is number) &&
+             (!('days' in data) || data.days is number) &&
+             (!('startDate' in data) || isValidDateString(data.startDate)) &&
+             (!('endDate' in data) || isValidDateString(data.endDate)) &&
+             (!('parentCode' in data) || data.parentCode == null || (data.parentCode is string && data.parentCode.size() <= 64)) &&
+             (!('executedPercentage' in data) || (data.executedPercentage is number && data.executedPercentage >= 0 && data.executedPercentage <= 100)) &&
+             (!('unitPriceLabor' in data) || data.unitPriceLabor is number) &&
+             (!('unitPriceMaterials' in data) || data.unitPriceMaterials is number) &&
+             (!('unitPriceWithBDI_Labor' in data) || data.unitPriceWithBDI_Labor is number) &&
+             (!('unitPriceWithBDI_Materials' in data) || data.unitPriceWithBDI_Materials is number) &&
+             (!('totalWithoutBDI' in data) || data.totalWithoutBDI is number) &&
+             (!('totalWithBDI' in data) || data.totalWithBDI is number) &&
+             (!('discountPercentage' in data) || data.discountPercentage is number);
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email', 'role']) &&
+             data.uid is string && data.uid == request.auth.uid &&
+             data.email is string && data.email.size() > 0 &&
+             data.role in ['admin', 'user'] &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 100));
+    }
+
+    // Rules
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    match /planningBases/{baseId} {
+      allow get, list: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidPlanningBase(request.resource.data);
+      allow delete: if isAdmin();
+
+      match /costCenters/{costCenterId} {
+        allow get, list: if isAuthenticated();
+        allow create, update: if isAdmin() && isValidCostCenter(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      match /workStages/{workStageId} {
+        allow get, list: if isAuthenticated();
+        allow create, update: if isAdmin() && isValidWorkStage(request.resource.data);
+        allow delete: if isAdmin();
+      }
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+      allow delete: if isAdmin();
+    }
+  }
+}

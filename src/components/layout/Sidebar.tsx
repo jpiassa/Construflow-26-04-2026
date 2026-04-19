@@ -1,0 +1,338 @@
+import React from 'react';
+import { 
+  LayoutDashboard, 
+  BarChart3, 
+  Kanban as KanbanIcon, 
+  Settings, 
+  ChevronLeft, 
+  ChevronDown, 
+  HardHat,
+  Building2,
+  Users,
+  Wrench,
+  Tractor,
+  Boxes,
+  Network,
+  Landmark,
+  FileText,
+  History,
+  LogOut,
+  User,
+  Shield
+} from 'lucide-react';
+import { cn } from '@/src/lib/utils';
+import { Page } from '@/src/types';
+import { useClickOutside } from '@/src/hooks/useClickOutside';
+import { motion, AnimatePresence } from 'motion/react';
+
+interface SidebarProps {
+  activePage: Page;
+  setActivePage: (page: Page) => void;
+  isCollapsed: boolean;
+  setIsCollapsed: (collapsed: boolean) => void;
+  openGroups: string[];
+  toggleGroup: (id: string) => void;
+}
+
+interface NavGroup {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  items: { id: Page; label: string }[];
+  subGroups?: { label: string; items: { id: Page; label: string }[] }[];
+}
+
+function MoreVertical({ size, className }: { size: number, className?: string }) {
+  return (
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      width={size} 
+      height={size} 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+    >
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="5" r="1" />
+      <circle cx="12" cy="19" r="1" />
+    </svg>
+  );
+}
+
+export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed, openGroups, toggleGroup }: SidebarProps) {
+  const [showUserMenu, setShowUserMenu] = React.useState(false);
+  const userMenuRef = React.useRef<HTMLDivElement>(null);
+
+  useClickOutside(userMenuRef, () => setShowUserMenu(false));
+
+  const navGroups: NavGroup[] = [
+    {
+      id: 'gerenciamento',
+      label: 'Gerenciamento',
+      icon: <LayoutDashboard size={18} />,
+      items: [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'indicadores', label: 'Indicadores' },
+        { id: 'kanban', label: 'Kanban' },
+        { id: 'notificacoes', label: 'Notificações' },
+      ]
+    },
+    {
+      id: 'engenharia',
+      label: 'Engenharia',
+      icon: <HardHat size={18} />,
+      items: [
+        { id: 'rdo', label: 'Diário de Obra' },
+        { id: 'rdorelatorio', label: 'Relatórios RDO' },
+        { id: 'planejamento', label: 'Planejamento' },
+      ]
+    },
+    {
+      id: 'suprimentos',
+      label: 'Suprimentos',
+      icon: <Boxes size={18} />,
+      items: [
+        { id: 'almoxarifado', label: 'Almoxarifado' },
+        { id: 'compras', label: 'Compras' },
+        { id: 'fornecedores', label: 'Fornecedores' },
+      ]
+    },
+    {
+      id: 'financeiro',
+      label: 'Financeiro',
+      icon: <Landmark size={18} />,
+      items: [
+        { id: 'cdc', label: 'Centro de Custos' },
+        { id: 'fluxo-caixa', label: 'Fluxo de Caixa' },
+      ]
+    },
+    {
+      id: 'rh',
+      label: 'Recursos Humanos',
+      icon: <Users size={18} />,
+      items: [
+        { id: 'colaboradores', label: 'Colaboradores' },
+        { id: 'funcoes', label: 'Funções' },
+        { id: 'treinamentos', label: 'Treinamentos' },
+      ]
+    },
+    {
+      id: 'ativos',
+      label: 'Ativos',
+      icon: <Tractor size={18} />,
+      items: [
+        { id: 'maquinas', label: 'Máquinas' },
+        { id: 'equipamentos', label: 'Equipamentos' },
+        { id: 'ferramentas', label: 'Ferramentas' },
+      ]
+    },
+    {
+      id: 'manutencao',
+      label: 'Manutenção',
+      icon: <Wrench size={18} />,
+      items: [
+        { id: 'manutencao-preventiva', label: 'Preventiva' },
+        { id: 'manutencao-corretiva', label: 'Corretiva' },
+      ]
+    },
+    {
+      id: 'documentos',
+      label: 'Documentos',
+      icon: <FileText size={18} />,
+      items: [
+        { id: 'documentos-projetos', label: 'Projetos' },
+        { id: 'documentos-contratos', label: 'Contratos' },
+      ]
+    },
+    {
+      id: 'corporativo',
+      label: 'Corporativo',
+      icon: <Building2 size={18} />,
+      items: [
+        { id: 'empresas', label: 'Empresas' },
+        { id: 'obras', label: 'Obras' },
+      ]
+    },
+    {
+      id: 'configuracoes',
+      label: 'Configurações',
+      icon: <Settings size={18} />,
+      items: [
+        { id: 'perfil', label: 'Perfil' },
+        { id: 'usuarios', label: 'Usuários' },
+        { id: 'logs', label: 'Logs do Sistema' },
+      ]
+    }
+  ];
+
+  return (
+    <aside className={cn(
+      "fixed left-0 top-0 bottom-0 z-[100] bg-white border-r border-slate-200 flex flex-col transition-all duration-300 shadow-sm",
+      isCollapsed ? "w-[72px]" : "w-[270px]"
+    )}>
+      {/* Brand */}
+      <div className="h-[72px] border-b border-slate-100 flex items-center px-[18px] gap-3 relative shrink-0">
+        <div className="w-[42px] h-[42px] shrink-0 bg-gradient-to-br from-accent-primary to-[#c06010] rounded-xl flex items-center justify-center font-display text-xl text-white tracking-wider shadow-lg shadow-accent-primary/20">
+          EV
+        </div>
+        {!isCollapsed && (
+          <div className="overflow-hidden whitespace-nowrap">
+            <div className="font-display text-[20px] tracking-[2px] text-accent-primary leading-none uppercase">Novo</div>
+            <div className="text-[9px] text-text-muted tracking-[1.5px] uppercase mt-1 truncate font-bold">Novo Centro de Custos</div>
+          </div>
+        )}
+        <button 
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          title={isCollapsed ? "Expandir Menu" : "Recolher Menu"}
+          className="absolute top-1/2 right-[-14px] -translate-y-1/2 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center cursor-pointer text-text-muted text-[11px] transition-all hover:bg-accent-primary/10 hover:text-accent-primary z-[101] shadow-sm"
+        >
+          <ChevronLeft size={14} className={cn("transition-transform duration-300", isCollapsed && "rotate-180")} />
+        </button>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto py-4 scrollbar-thin">
+        {navGroups.map(group => (
+          <div key={group.id} className="mb-1 px-3">
+            <button 
+              onClick={() => toggleGroup(group.id)}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 group",
+                openGroups.includes(group.id) ? "bg-slate-50 text-accent-primary font-bold" : "text-text-secondary hover:bg-slate-50 hover:text-accent-primary"
+              )}
+            >
+              <span className={cn(
+                "transition-colors",
+                openGroups.includes(group.id) ? "text-accent-primary" : "text-text-muted group-hover:text-accent-primary"
+              )}>{group.icon}</span>
+              {!isCollapsed && (
+                <>
+                  <span className="flex-1 text-left tracking-tight">{group.label}</span>
+                  <ChevronDown size={12} className={cn("transition-transform duration-300 opacity-50", openGroups.includes(group.id) && "rotate-180 opacity-100")} />
+                </>
+              )}
+            </button>
+            
+            {!isCollapsed && openGroups.includes(group.id) && (
+              <div className="mt-1 ml-4 border-l border-slate-100 space-y-0.5">
+                {group.items.map(item => (
+                  <button 
+                    key={item.id}
+                    onClick={() => setActivePage(item.id)}
+                    className={cn(
+                      "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                      activePage === item.id 
+                        ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]" 
+                        : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                
+                {group.subGroups?.map(sub => (
+                  <div key={sub.label} className="mt-3">
+                    <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400 flex items-center gap-2">
+                      {sub.label}
+                    </div>
+                    {sub.items.map(item => (
+                      <button 
+                        key={item.id}
+                        onClick={() => setActivePage(item.id)}
+                        className={cn(
+                          "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                          activePage === item.id 
+                            ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]" 
+                            : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </nav>
+
+      <div className="h-[1px] bg-slate-100 mx-4 shrink-0" />
+
+      {/* User */}
+      <div className="p-4 border-t border-slate-100 shrink-0 relative" ref={userMenuRef}>
+        <div 
+          onClick={() => setShowUserMenu(!showUserMenu)}
+          className={cn(
+            "flex items-center gap-3 p-2 rounded-2xl transition-all hover:bg-slate-50 cursor-pointer group border border-transparent hover:border-slate-100",
+            showUserMenu && "bg-slate-50 border-slate-100"
+          )}
+        >
+          <div className="w-[40px] h-[40px] rounded-xl shrink-0 bg-slate-50 border border-slate-200 flex items-center justify-center font-display text-base text-accent-primary shadow-sm group-hover:border-accent-primary/30 transition-colors">
+            JP
+          </div>
+          {!isCollapsed && (
+            <>
+              <div className="flex-1 min-width-0 overflow-hidden">
+                <div className="text-[13px] font-bold text-text-primary truncate">Juliano Piassa</div>
+                <div className="text-[10px] text-text-muted tracking-[0.5px] truncate font-medium">Dir. de Engenharia</div>
+              </div>
+              <div className={cn("p-1.5 rounded-lg hover:bg-white transition-colors text-text-muted", showUserMenu && "text-accent-primary")}>
+                <MoreVertical size={14} />
+              </div>
+            </>
+          )}
+        </div>
+
+        <AnimatePresence>
+          {showUserMenu && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              className={cn(
+                "absolute bottom-full left-4 right-4 mb-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-[110] overflow-hidden",
+                isCollapsed && "left-full ml-2 right-auto w-48 bottom-4"
+              )}
+            >
+              <div className="p-3 border-b border-slate-100 bg-slate-50/50">
+                <div className="text-[11px] font-black text-accent-primary uppercase tracking-widest mb-1">Conta Evolution</div>
+                <div className="text-[10px] text-text-muted font-medium truncate">jpiassa@gmail.com</div>
+              </div>
+              <div className="p-2">
+                <button 
+                  onClick={() => { setActivePage('perfil'); setShowUserMenu(false); }}
+                  title="Ver Meu Perfil"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-text-secondary hover:bg-slate-50 hover:text-accent-primary transition-all"
+                >
+                  <User size={14} />
+                  <span>Meu Perfil</span>
+                </button>
+                <button 
+                  onClick={() => { setActivePage('usuarios'); setShowUserMenu(false); }}
+                  title="Gerenciar Permissões"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-text-secondary hover:bg-slate-50 hover:text-accent-primary transition-all"
+                >
+                  <Shield size={14} />
+                  <span>Permissões</span>
+                </button>
+                <div className="h-[1px] bg-slate-100 my-2" />
+                <button 
+                  title="Sair do Sistema"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-red-500 hover:bg-red-50 transition-all font-bold"
+                >
+                  <LogOut size={14} />
+                  <span>Sair do Sistema</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </aside>
+  );
+}

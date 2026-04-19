@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "PlanningBase": {
+      "title": "Base de Planejamento",
+      "description": "Um modelo para etapas de obra e centros de custos",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name"]
+    },
+    "CostCenter": {
+      "title": "Centro de Custos",
+      "description": "Define um centro de custos da obra",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Código do centro de custos (ex: 01)" },
+        "name": { "type": "string", "description": "Nome do centro de custos" },
+        "percentage": { "type": "number", "description": "Percentual do centro de custos no total da obra" }
+      },
+      "required": ["code", "name", "percentage"]
+    },
+    "WorkStage": {
+      "title": "Etapa de Obra",
+      "description": "Define uma etapa ou serviço dentro de um centro de custos",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Código da etapa (ex: 01.01)" },
+        "costCenterCode": { "type": "string", "description": "Código do centro de custos pai" },
+        "name": { "type": "string", "description": "Nome do serviço ou etapa" },
+        "percentage": { "type": "number", "description": "Percentual do serviço dentro do centro de custos" }
+      },
+      "required": ["code", "costCenterCode", "name", "percentage"]
+    }
+  },
+  "firestore": {
+    "/planningBases/{baseId}": {
+      "schema": "PlanningBase",
+      "description": "Coleção de modelos de planejamento"
+    },
+    "/planningBases/{baseId}/costCenters/{costCenterId}": {
+      "schema": "CostCenter",
+      "description": "Centros de custos associados a uma base específica"
+    },
+    "/planningBases/{baseId}/workStages/{workStageId}": {
+      "schema": "WorkStage",
+      "description": "Etapas de obra associadas a uma base específica"
+    }
+  }
+}

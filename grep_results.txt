@@ -1,0 +1,12 @@
+src/components/views/Almoxarifado.tsx:  qtd: number;
+src/components/views/Almoxarifado.tsx:  { id: '1', item: 'Cimento CP-II', categoria: 'Insumos', qtd: 142, min: 50, un: 'Sacos', status: 'Ok' },
+src/components/views/Almoxarifado.tsx:  { id: '2', item: 'Aço CA-50 10mm', categoria: 'Ferragens', qtd: 850, min: 1000, un: 'Kg', status: 'Crítico' },
+src/components/views/Almoxarifado.tsx:  { id: '3', item: 'Tubo PVC 100mm', categoria: 'Hidráulica', qtd: 45, min: 20, un: 'Barras', status: 'Ok' },
+src/components/views/Almoxarifado.tsx:    qtd: 0,
+src/components/views/Almoxarifado.tsx:        qtd: editingItem.qtd,
+src/components/views/Almoxarifado.tsx:        qtd: 0,
+src/components/views/Almoxarifado.tsx:    const status = itemData.qtd! <= itemData.min! ? 'Crítico' : 
+src/components/views/Almoxarifado.tsx:                  itemData.qtd! <= itemData.min! * 1.2 ? 'Alerta' : 'Ok';
+src/components/views/Almoxarifado.tsx:                <td className="px-6 py-4 font-mono font-bold text-text-secondary">{item.qtd} {item.un}</td>
+src/components/views/Almoxarifado.tsx:                value={formValues.qtd}
+src/components/views/Almoxarifado.tsx:                onChange={(val) => setFormValues({ ...formValues, qtd: val })}
