@@ -27,6 +27,7 @@ import { ClimaView } from '@/src/components/views/Clima';
 import { NotificacoesView } from '@/src/components/views/Notificacoes';
 import { ContasAPagarView } from '@/src/components/views/ContasAPagar';
 import { FluxoCaixaView } from '@/src/components/views/FluxoCaixa';
+import { ContasAReceberView } from '@/src/components/views/ContasAReceber';
 import { Page } from '@/src/types';
 import { cn } from '@/src/lib/utils';
 import { WeatherData, fetchWeatherByCity } from '@/src/services/weatherService';
@@ -163,6 +164,8 @@ function AppContent() {
         return <ContasAPagarView />;
       case 'fluxo-caixa':
         return <FluxoCaixaView />;
+      case 'contas-a-receber':
+        return <ContasAReceberView />;
       default:
         return (
           <div className="flex flex-col items-center justify-center h-[60vh] text-text-muted">
