@@ -4,19 +4,23 @@ export type Page =
   | 'kanban'
   // Administrativo - Financeiro
   | 'contas-pagar'
+  | 'contas-a-pagar'
   | 'fluxo-caixa'
   | 'grafico-financeiro'
   // Administrativo - Compras
   | 'pedido-compra'
   | 'orcamentos'
+  | 'orcamentos-compras'
   // Administrativo - Faturamento
   | 'contas-receber'
+  | 'contas-a-receber'
   // Administrativo - Contabilidade
   | 'certificados'
   // Engenharia - Planejamento e Controle
   | 'projetos'
   | 'compatibilizacao'
   | 'orcamentos-eng'
+  | 'orcamentos-engenharia'
   | 'cronograma-fisico'
   | 'cronograma-fisico-financeiro'
   // Engenharia - Gráficos
@@ -24,6 +28,7 @@ export type Page =
   | 'curva-s'
   | 'curva-abc'
   | 'desempenho-pxr'
+  | 'desempenho'
   | 'histograma'
   | 'produtividade'
   // Engenharia - RDO
@@ -37,6 +42,7 @@ export type Page =
   | 'medicoes'
   // Engenharia - Almoxarifado
   | 'almoxarifado'
+  | 'estoque'
   | 'relatorio-estoque'
   // Engenharia - Segurança SESMT
   | 'ficha-epis'
@@ -56,6 +62,7 @@ export type Page =
   | 'ativos-operacionais'
   | 'planos-assinatura'
   | 'configuracoes-geral'
+  | 'configuracoes'
   // Legado / outros
   | 'empresas'
   | 'funcoes'

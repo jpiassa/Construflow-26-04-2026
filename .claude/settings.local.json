@@ -5,7 +5,8 @@
       "Bash(git commit *)",
       "Bash(sed -i 's/#e8a020/#2563EB/g; s/#c06010/#1e40af/g; s/#f59e0b/#1d4ed8/g' \"C:/Users/shijo/OneDrive/Área de Trabalho/Aplicativos Evolution - 04-01-2026/construflow---09-04-2026/src/components/views/Dashboard.tsx\")",
       "Bash(sed -i 's/#e8a020/#2563EB/g; s/#c06010/#1e40af/g; s/#f59e0b/#1d4ed8/g' \"C:/Users/shijo/OneDrive/Área de Trabalho/Aplicativos Evolution - 04-01-2026/construflow---09-04-2026/src/components/views/Indicadores.tsx\")",
-      "Bash(sed -i 's/#f59e0b/#1d4ed8/g' \"C:/Users/shijo/OneDrive/Área de Trabalho/Aplicativos Evolution - 04-01-2026/construflow---09-04-2026/src/components/views/Kanban.tsx\")"
+      "Bash(sed -i 's/#f59e0b/#1d4ed8/g' \"C:/Users/shijo/OneDrive/Área de Trabalho/Aplicativos Evolution - 04-01-2026/construflow---09-04-2026/src/components/views/Kanban.tsx\")",
+      "Bash(npx tsc *)"
     ]
   }
 }
