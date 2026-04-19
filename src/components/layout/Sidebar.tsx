@@ -216,7 +216,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
     )}>
       {/* Brand */}
       <div className="h-[72px] border-b border-slate-100 flex items-center px-[18px] gap-3 relative shrink-0">
-        <div className="w-[42px] h-[42px] shrink-0 bg-gradient-to-br from-accent-primary to-[#c06010] rounded-xl flex items-center justify-center font-display text-xl text-white tracking-wider shadow-lg shadow-accent-primary/20">
+        <div className="w-[42px] h-[42px] shrink-0 bg-gradient-to-br from-accent-primary to-[#1e40af] rounded-xl flex items-center justify-center font-display text-xl text-white tracking-wider shadow-lg shadow-accent-primary/20">
           EV
         </div>
         {!isCollapsed && (

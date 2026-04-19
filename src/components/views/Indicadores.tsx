@@ -50,7 +50,7 @@ const DATA_EQUIPE = [
   { name: 'Administrativo', value: 8 },
 ];
 
-const COLORS = ['#e8a020', '#c06010', '#1a2a3a'];
+const COLORS = ['#2563EB', '#1e40af', '#1a2a3a'];
 
 export function IndicadoresView() {
   return (
@@ -121,8 +121,8 @@ export function IndicadoresView() {
               <AreaChart data={DATA_PROGRESSO}>
                 <defs>
                   <linearGradient id="colorPlanejado" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#e8a020" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#e8a020" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#2563EB" stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor="#2563EB" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
@@ -146,8 +146,8 @@ export function IndicadoresView() {
                   contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', fontSize: '10px', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   itemStyle={{ color: '#1a2535', fontWeight: 'bold' }}
                 />
-                <Area type="monotone" dataKey="planejado" stroke="#e8a020" fillOpacity={1} fill="url(#colorPlanejado)" strokeWidth={3} />
-                <Area type="monotone" dataKey="executado" stroke="#c06010" fill="transparent" strokeWidth={3} strokeDasharray="5 5" />
+                <Area type="monotone" dataKey="planejado" stroke="#2563EB" fillOpacity={1} fill="url(#colorPlanejado)" strokeWidth={3} />
+                <Area type="monotone" dataKey="executado" stroke="#1e40af" fill="transparent" strokeWidth={3} strokeDasharray="5 5" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -184,7 +184,7 @@ export function IndicadoresView() {
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', fontSize: '10px', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                 />
-                <Bar dataKey="custo" fill="#e8a020" radius={[6, 6, 0, 0]} barSize={40} />
+                <Bar dataKey="custo" fill="#2563EB" radius={[6, 6, 0, 0]} barSize={40} />
                 <Bar dataKey="orcado" fill="#1a2535" radius={[6, 6, 0, 0]} barSize={40} />
               </BarChart>
             </ResponsiveContainer>

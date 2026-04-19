@@ -11,8 +11,8 @@
   --color-bg3: #ffffff;
   --color-sidebar: #ffffff;
   --color-card: #ffffff;
-  --color-accent-primary: #e8a020;
-  --color-accent-secondary: #f59e0b;
+  --color-accent-primary: #2563EB;
+  --color-accent-secondary: #1d4ed8;
   --color-text-primary: #0f172a;
   --color-text-secondary: #475569;
   --color-text-muted: #94a3b8;
@@ -92,7 +92,7 @@
   }
 
   .btn-save {
-    @apply px-6 py-2.5 rounded-lg border-none bg-gradient-to-br from-accent-primary to-[#c06010] text-white cursor-pointer text-xs font-bold font-sans tracking-wider transition-all duration-300 flex items-center gap-2 hover:shadow-lg hover:shadow-accent-primary/30 active:scale-95;
+    @apply px-6 py-2.5 rounded-lg border-none bg-gradient-to-br from-accent-primary to-[#1e40af] text-white cursor-pointer text-xs font-bold font-sans tracking-wider transition-all duration-300 flex items-center gap-2 hover:shadow-lg hover:shadow-accent-primary/30 active:scale-95;
   }
 
   .btn-cancel {
@@ -109,7 +109,7 @@
   content: '';
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(232,160,32,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(37,99,235,0.05) 0%, transparent 70%),
     radial-gradient(ellipse 40% 50% at 20% 10%, rgba(15,23,42,0.02) 0%, transparent 60%);
 }
 

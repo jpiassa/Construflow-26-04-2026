@@ -264,7 +264,7 @@ export function KanbanView() {
   const columnColors: Record<Task['status'], string> = {
     'Backlog': '#94a3b8',
     'Em Execução': '#3b82f6',
-    'Em Revisão': '#f59e0b',
+    'Em Revisão': '#1d4ed8',
     'Bloqueadas': '#ef4444',
     'Concluídas': '#10b981'
   };

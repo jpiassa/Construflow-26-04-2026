@@ -492,7 +492,7 @@ export function DashboardView({ setActivePage, selectedObraId, setSelectedObraId
           <div className="space-y-3">
             {OBRAS_MOCK.map(obra => (
               <div key={obra.id} className="flex items-center gap-3">
-                <div className="w-[3px] h-9 rounded-full shrink-0" style={{ backgroundColor: obra.status === 'Paralisada' ? '#e05050' : '#e8a020' }} />
+                <div className="w-[3px] h-9 rounded-full shrink-0" style={{ backgroundColor: obra.status === 'Paralisada' ? '#e05050' : '#2563EB' }} />
                 <div className="flex-1 min-width-0">
                   <div className="text-xs font-bold text-text-primary truncate">{obra.nome}</div>
                   <div className="text-[10px] text-text-muted mt-0.5">{obra.cidade} · {obra.responsavel}</div>
@@ -500,7 +500,7 @@ export function DashboardView({ setActivePage, selectedObraId, setSelectedObraId
                 <div className="flex flex-col items-end gap-1 min-w-[120px]">
                   <div className="font-mono text-xs font-bold text-text-secondary">{formatNumber(obra.progresso)}%</div>
                   <div className="obra-bar-wrap">
-                    <div className="obra-bar" style={{ width: `${obra.progresso}%`, backgroundColor: obra.status === 'Paralisada' ? '#e05050' : '#e8a020' }} />
+                    <div className="obra-bar" style={{ width: `${obra.progresso}%`, backgroundColor: obra.status === 'Paralisada' ? '#e05050' : '#2563EB' }} />
                   </div>
                   <div className={cn(
                     "text-[9px] font-bold tracking-[0.5px] px-2 py-0.5 rounded-full",
@@ -526,7 +526,7 @@ export function DashboardView({ setActivePage, selectedObraId, setSelectedObraId
             <div className="relative w-[110px] h-[110px] shrink-0">
               <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
                 <circle cx="60" cy="60" r="48" fill="none" stroke="#1e2d3d" strokeWidth="14"/>
-                <circle cx="60" cy="60" r="48" fill="none" stroke="#e8a020" strokeWidth="14" strokeDasharray="301 424" strokeDashoffset="106" strokeLinecap="round"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#2563EB" strokeWidth="14" strokeDasharray="301 424" strokeDashoffset="106" strokeLinecap="round"/>
                 <circle cx="60" cy="60" r="48" fill="none" stroke="#2a3f58" strokeWidth="14" strokeDasharray="123 424" strokeDashoffset="-195" strokeLinecap="round"/>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -535,7 +535,7 @@ export function DashboardView({ setActivePage, selectedObraId, setSelectedObraId
               </div>
             </div>
             <div className="flex-1 grid grid-cols-2 gap-4">
-              <FinanceItem label="Executado" value={formatCurrency(4200000)} color="#e8a020" />
+              <FinanceItem label="Executado" value={formatCurrency(4200000)} color="#2563EB" />
               <FinanceItem label="Orçado" value={formatCurrency(5900000)} color="#2a3f58" />
               <FinanceItem label="A Receber" value={formatCurrency(1100000)} color="#4adb8a" />
               <FinanceItem label="A Pagar" value={formatCurrency(680000)} color="#e05050" />
