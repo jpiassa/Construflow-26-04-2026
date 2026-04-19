@@ -12,7 +12,20 @@ import {
   DollarSign,
   Database,
   Truck,
-  CreditCard
+  CreditCard,
+  PlusCircle,
+  Clock,
+  Ruler,
+  Package,
+  FileText,
+  Users,
+  AlertTriangle,
+  BookOpen,
+  Activity,
+  Trash2,
+  Globe,
+  UserPlus,
+  Briefcase
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Page } from '@/src/types';
@@ -145,36 +158,36 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
         {
           label: 'Diário de Obra RDO',
           items: [
-            { id: 'rdo', label: 'Gerenciar RDO' },
-            { id: 'rdorelatorio', label: 'Relatórios' },
+            { id: 'rdo',         label: 'Gerenciar RDO', icon: <PlusCircle size={13} /> },
+            { id: 'rdorelatorio', label: 'Relatórios',   icon: <Clock size={13} /> },
           ]
         },
         {
           label: 'Controladoria',
           items: [
-            { id: 'controle-qualidade', label: 'Controle de Qualidade' },
-            { id: 'controle-tecnico', label: 'Controle Técnico' },
-            { id: 'medicoes', label: 'Medições' },
+            { id: 'controle-qualidade', label: 'Controle de Qualidade', icon: <Shield size={13} /> },
+            { id: 'controle-tecnico',   label: 'Controle Técnico',      icon: <Settings size={13} /> },
+            { id: 'medicoes',           label: 'Medições',              icon: <Ruler size={13} /> },
           ]
         },
         {
           label: 'Almoxarifado',
           items: [
-            { id: 'almoxarifado', label: 'Estoque' },
-            { id: 'relatorio-estoque', label: 'Relatório de Estoque' },
+            { id: 'almoxarifado',      label: 'Estoque',              icon: <Package size={13} /> },
+            { id: 'relatorio-estoque', label: 'Relatório de Estoque', icon: <FileText size={13} /> },
           ]
         },
         {
           label: 'Segurança SESMT',
           items: [
-            { id: 'ficha-epis', label: 'Ficha de EPIs' },
-            { id: 'dds', label: 'DDS' },
-            { id: 'risco-zero', label: 'Risco Zero' },
-            { id: 'cat', label: 'CAT' },
-            { id: 'pgr', label: 'PGR' },
-            { id: 'pcmso', label: 'PCMSO' },
-            { id: 'ltcat', label: 'LTCAT' },
-            { id: 'pgrcc', label: 'PGRCC' },
+            { id: 'ficha-epis', label: 'Ficha de EPIs', icon: <User size={13} /> },
+            { id: 'dds',        label: 'DDS',           icon: <Users size={13} /> },
+            { id: 'risco-zero', label: 'Risco Zero',    icon: <AlertTriangle size={13} /> },
+            { id: 'cat',        label: 'CAT',           icon: <FileText size={13} /> },
+            { id: 'pgr',        label: 'PGR',           icon: <BookOpen size={13} /> },
+            { id: 'pcmso',      label: 'PCMSO',         icon: <Activity size={13} /> },
+            { id: 'ltcat',      label: 'LTCAT',         icon: <FileText size={13} /> },
+            { id: 'pgrcc',      label: 'PGRCC',         icon: <Trash2 size={13} /> },
           ]
         },
       ]
@@ -187,27 +200,30 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
         {
           label: 'Corporativo',
           items: [
-            { id: 'empresas', label: 'Empresas' },
+            { id: 'empresas', label: 'Empresas', icon: <Globe size={13} /> },
           ]
         },
         {
           label: 'RH',
           items: [
-            { id: 'colaboradores', label: 'Colaboradores' },
-            { id: 'funcoes', label: 'Funções' },
+            { id: 'colaboradores', label: 'Colaboradores', icon: <UserPlus size={13} /> },
+            { id: 'funcoes',       label: 'Funções',       icon: <Briefcase size={13} /> },
           ]
         },
       ],
       items: [
-        { id: 'cdc',               label: 'Centro de Custos',    icon: <DollarSign size={13} /> },
-        { id: 'insumos',           label: 'Insumos',             icon: <Database size={13} /> },
-        { id: 'obras',             label: 'Obras',               icon: <HardHat size={13} /> },
+        { id: 'cdc',                label: 'Centro de Custos',    icon: <DollarSign size={13} /> },
+        { id: 'insumos',            label: 'Insumos',             icon: <Database size={13} /> },
+        { id: 'obras',              label: 'Obras',               icon: <HardHat size={13} /> },
         { id: 'ativos-operacionais', label: 'Ativos Operacionais', icon: <Truck size={13} /> },
-        { id: 'planos-assinatura', label: 'Planos de Assinatura', icon: <CreditCard size={13} /> },
-        { id: 'configuracoes-geral', label: 'Configurações',     icon: <Settings size={13} /> },
+        { id: 'planos-assinatura',  label: 'Planos de Assinatura', icon: <CreditCard size={13} /> },
+        { id: 'configuracoes-geral', label: 'Configurações',      icon: <Settings size={13} /> },
       ],
     },
   ];
+
+  const activeItemClass = "bg-slate-100 text-slate-800 font-bold rounded-xl";
+  const inactiveItemClass = "text-slate-600 hover:text-slate-900 hover:bg-slate-100";
 
   return (
     <aside className={cn(
@@ -229,7 +245,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
           type="button"
           onClick={(e) => { e.stopPropagation(); setIsCollapsed(!isCollapsed); }}
           title={isCollapsed ? "Expandir Menu" : "Recolher Menu"}
-          className="absolute top-1/2 right-[-14px] -translate-y-1/2 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center cursor-pointer text-text-muted transition-all hover:bg-accent-primary/10 hover:text-accent-primary z-[101] shadow-sm"
+          className="absolute top-1/2 right-[-14px] -translate-y-1/2 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center cursor-pointer text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-700 z-[101] shadow-sm"
         >
           <ChevronLeft size={14} className={cn("transition-transform duration-300", isCollapsed && "rotate-180")} />
         </button>
@@ -243,7 +259,9 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
               onClick={() => toggleGroup(group.id)}
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 group",
-                openGroups.includes(group.id) ? "bg-[#1e40af] text-white font-bold" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                openGroups.includes(group.id)
+                  ? "bg-[#1e40af] text-white font-bold"
+                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
               )}
             >
               <span className={cn(
@@ -265,7 +283,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
               <div className="mt-1 space-y-0.5">
                 {group.subGroups?.map(sub => (
                   <div key={sub.label} className="mt-3">
-                    <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400">
+                    <div className="pl-4 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400">
                       {sub.label}
                     </div>
                     {sub.items.map(item => (
@@ -274,12 +292,10 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                         onClick={() => setActivePage(item.id)}
                         className={cn(
                           "w-full flex items-center gap-2 pl-4 pr-3 py-2 text-left text-xs transition-all rounded-xl",
-                          activePage === item.id
-                            ? "bg-[#1e40af] text-white font-bold rounded-xl"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                          activePage === item.id ? activeItemClass : inactiveItemClass
                         )}
                       >
-                        {item.icon && <span className="shrink-0 opacity-70">{item.icon}</span>}
+                        {item.icon && <span className="shrink-0 opacity-60">{item.icon}</span>}
                         {item.label}
                       </button>
                     ))}
@@ -292,12 +308,10 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                     onClick={() => setActivePage(item.id)}
                     className={cn(
                       "w-full flex items-center gap-2 pl-4 pr-3 py-2 text-left text-xs transition-all rounded-xl",
-                      activePage === item.id
-                        ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
-                        : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
+                      activePage === item.id ? activeItemClass : inactiveItemClass
                     )}
                   >
-                    {item.icon && <span className="shrink-0 opacity-70">{item.icon}</span>}
+                    {item.icon && <span className="shrink-0 opacity-60">{item.icon}</span>}
                     {item.label}
                   </button>
                 ))}
@@ -353,7 +367,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                 <button
                   onClick={() => { setActivePage('perfil'); setShowUserMenu(false); }}
                   title="Ver Meu Perfil"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-text-secondary hover:bg-slate-50 hover:text-accent-primary transition-all"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all"
                 >
                   <User size={14} />
                   <span>Meu Perfil</span>
@@ -361,7 +375,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                 <button
                   onClick={() => { setActivePage('usuarios'); setShowUserMenu(false); }}
                   title="Gerenciar Permissões"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-text-secondary hover:bg-slate-50 hover:text-accent-primary transition-all"
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all"
                 >
                   <Shield size={14} />
                   <span>Permissões</span>
