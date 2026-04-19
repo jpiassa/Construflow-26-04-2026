@@ -8,7 +8,11 @@ import {
   Landmark,
   LogOut,
   User,
-  Shield
+  Shield,
+  DollarSign,
+  Database,
+  Truck,
+  CreditCard
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Page } from '@/src/types';
@@ -24,12 +28,18 @@ interface SidebarProps {
   toggleGroup: (id: string) => void;
 }
 
+interface NavItem {
+  id: Page;
+  label: string;
+  icon?: React.ReactNode;
+}
+
 interface NavGroup {
   id: string;
   label: string;
   icon: React.ReactNode;
-  items: { id: Page; label: string }[];
-  subGroups?: { label: string; items: { id: Page; label: string }[] }[];
+  items: NavItem[];
+  subGroups?: { label: string; items: NavItem[] }[];
 }
 
 function MoreVertical({ size, className }: { size: number, className?: string }) {
@@ -173,14 +183,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
       id: 'configuracoes',
       label: 'Configurações',
       icon: <Settings size={18} />,
-      items: [
-        { id: 'cdc', label: 'Centro de Custos' },
-        { id: 'insumos', label: 'Insumos' },
-        { id: 'obras', label: 'Obras' },
-        { id: 'ativos-operacionais', label: 'Ativos Operacionais' },
-        { id: 'planos-assinatura', label: 'Planos de Assinatura' },
-        { id: 'configuracoes-geral', label: 'Configurações' },
-      ],
       subGroups: [
         {
           label: 'Corporativo',
@@ -195,7 +197,15 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
             { id: 'funcoes', label: 'Funções' },
           ]
         },
-      ]
+      ],
+      items: [
+        { id: 'cdc',               label: 'Centro de Custos',    icon: <DollarSign size={13} /> },
+        { id: 'insumos',           label: 'Insumos',             icon: <Database size={13} /> },
+        { id: 'obras',             label: 'Obras',               icon: <HardHat size={13} /> },
+        { id: 'ativos-operacionais', label: 'Ativos Operacionais', icon: <Truck size={13} /> },
+        { id: 'planos-assinatura', label: 'Planos de Assinatura', icon: <CreditCard size={13} /> },
+        { id: 'configuracoes-geral', label: 'Configurações',     icon: <Settings size={13} /> },
+      ],
     },
   ];
 
@@ -216,9 +226,10 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
           </div>
         )}
         <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
+          type="button"
+          onClick={(e) => { e.stopPropagation(); setIsCollapsed(!isCollapsed); }}
           title={isCollapsed ? "Expandir Menu" : "Recolher Menu"}
-          className="absolute top-1/2 right-[-14px] -translate-y-1/2 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center cursor-pointer text-text-muted text-[11px] transition-all hover:bg-accent-primary/10 hover:text-accent-primary z-[101] shadow-sm"
+          className="absolute top-1/2 right-[-14px] -translate-y-1/2 w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center cursor-pointer text-text-muted transition-all hover:bg-accent-primary/10 hover:text-accent-primary z-[101] shadow-sm"
         >
           <ChevronLeft size={14} className={cn("transition-transform duration-300", isCollapsed && "rotate-180")} />
         </button>
@@ -236,7 +247,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
               )}
             >
               <span className={cn(
-                "transition-colors",
+                "transition-colors shrink-0",
                 openGroups.includes(group.id) ? "text-accent-primary" : "text-text-muted group-hover:text-accent-primary"
               )}>{group.icon}</span>
               {!isCollapsed && (
@@ -251,7 +262,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
               <div className="mt-1 ml-4 border-l border-slate-100 space-y-0.5">
                 {group.subGroups?.map(sub => (
                   <div key={sub.label} className="mt-3">
-                    <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400 flex items-center gap-2">
+                    <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400">
                       {sub.label}
                     </div>
                     {sub.items.map(item => (
@@ -259,12 +270,13 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                         key={item.id}
                         onClick={() => setActivePage(item.id)}
                         className={cn(
-                          "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                          "w-full flex items-center gap-2 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
                           activePage === item.id
                             ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
                             : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
                         )}
                       >
+                        {item.icon && <span className="shrink-0 opacity-70">{item.icon}</span>}
                         {item.label}
                       </button>
                     ))}
@@ -276,12 +288,13 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                     key={item.id}
                     onClick={() => setActivePage(item.id)}
                     className={cn(
-                      "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                      "w-full flex items-center gap-2 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
                       activePage === item.id
                         ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
                         : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
                     )}
                   >
+                    {item.icon && <span className="shrink-0 opacity-70">{item.icon}</span>}
                     {item.label}
                   </button>
                 ))}
