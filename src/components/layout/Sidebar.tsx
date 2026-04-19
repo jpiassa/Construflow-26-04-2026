@@ -34,9 +34,8 @@ function MoreVertical({ size, className }: { size: number; className?: string })
 
 const ALL_IDS = [
   'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
-  'financeiro', 'compras', 'faturamento', 'contabilidade', 'ativos', 'corporativo',
-  'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
-  'almoxarifado-group', 'sesmt',
+  'financeiro', 'compras', 'faturamento', 'contabilidade', 'ativos', 'corporativo', 'almoxarifado-group',
+  'planejamento-controle', 'graficos', 'rdo-group', 'controladoria', 'sesmt',
 ];
 
 const SECTION_IDS = ['gerenciamento', 'administrativo', 'engenharia', 'configuracoes'];
@@ -101,6 +100,13 @@ const SECTIONS = [
           { id: 'funcoes' as Page, label: 'Funções' },
         ],
       },
+      {
+        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
+        items: [
+          { id: 'estoque' as Page, label: 'Estoque' },
+          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque' },
+        ],
+      },
     ],
   },
   {
@@ -145,13 +151,6 @@ const SECTIONS = [
           { id: 'controle-qualidade' as Page, label: 'Controle de Qualidade' },
           { id: 'controle-tecnico' as Page, label: 'Controle Técnico' },
           { id: 'medicoes' as Page, label: 'Medições' },
-        ],
-      },
-      {
-        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
-        items: [
-          { id: 'estoque' as Page, label: 'Estoque' },
-          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque' },
         ],
       },
       {
