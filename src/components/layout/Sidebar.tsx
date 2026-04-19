@@ -5,8 +5,9 @@ import {
   GitBranch, PieChart, ClipboardList, CheckSquare,
   Package, ShieldAlert, Building2, Users,
   DollarSign, Database, HardHat, Settings,
-  ChevronDown, ChevronLeft,
-  LogOut, User, Shield, Truck, CreditCard
+  ChevronDown, ChevronLeft, ChevronsUpDown,
+  LogOut, User, Shield, Truck, CreditCard,
+  Maximize2, Minimize2
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Page } from '@/src/types';
@@ -31,6 +32,15 @@ function MoreVertical({ size, className }: { size: number; className?: string })
     </svg>
   );
 }
+
+const ALL_GROUP_IDS = [
+  'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
+  'financeiro', 'compras', 'faturamento', 'contabilidade',
+  'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
+  'almoxarifado-group', 'sesmt', 'corporativo', 'rh',
+];
+
+const SECTION_IDS = ['gerenciamento', 'administrativo', 'engenharia', 'configuracoes'];
 
 const SECTIONS = [
   {
@@ -186,6 +196,20 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
   const isSectionOpen = (id: string) => openGroups.includes(id);
   const isGroupOpen = (id: string) => openGroups.includes(id);
 
+  const allExpanded = SECTION_IDS.every(id => openGroups.includes(id));
+
+  const handleExpandAll = () => {
+    ALL_GROUP_IDS.forEach(id => {
+      if (!openGroups.includes(id)) toggleGroup(id);
+    });
+  };
+
+  const handleCollapseAll = () => {
+    ALL_GROUP_IDS.forEach(id => {
+      if (openGroups.includes(id)) toggleGroup(id);
+    });
+  };
+
   return (
     <aside className={cn(
       'fixed left-0 top-0 bottom-0 z-[100] bg-white border-r border-slate-200 flex flex-col transition-all duration-300',
@@ -210,14 +234,38 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
         </button>
       </div>
 
+      {/* Expand / Collapse All */}
+      {!isCollapsed && (
+        <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Menu</span>
+          <div className="flex gap-1">
+            <button
+              onClick={handleExpandAll}
+              title="Expandir tudo"
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-all border border-slate-200 hover:border-blue-200"
+            >
+              <Maximize2 size={11} />
+              <span>Expandir</span>
+            </button>
+            <button
+              onClick={handleCollapseAll}
+              title="Retrair tudo"
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-all border border-slate-200"
+            >
+              <Minimize2 size={11} />
+              <span>Retrair</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-2 scrollbar-thin">
         {SECTIONS.map(section => {
           const sectionOpen = isSectionOpen(section.id);
           return (
             <div key={section.id} className="mb-1 px-2">
-
-              {/* Section header — botão destacado e clicável */}
+              {/* Section header */}
               <button
                 onClick={() => toggleGroup(section.id)}
                 className={cn(
@@ -245,7 +293,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
               {!isCollapsed && sectionOpen && (
                 <div className="mt-1 mb-2 border-l-2 border-blue-100 ml-4 pl-2">
 
-                  {/* FLAT items (Gerenciamento) */}
+                  {/* FLAT items */}
                   {section.type === 'flat' && (section as any).items.map((item: any) => (
                     <button
                       key={item.id}
@@ -307,7 +355,7 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                     </div>
                   ))}
 
-                  {/* Flat items dentro de mixed (Configurações) */}
+                  {/* Flat items dentro de mixed */}
                   {section.type === 'mixed' && (section as any).flatItems?.map((item: any) => (
                     <button
                       key={item.id}
