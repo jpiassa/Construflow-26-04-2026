@@ -3,10 +3,15 @@ import {
   LayoutDashboard, BarChart3, Kanban as KanbanIcon,
   Wallet, ShoppingCart, Receipt, BookOpen,
   GitBranch, PieChart, ClipboardList, CheckSquare,
-  Package, ShieldAlert, Building2, Users,
+  Package, ShieldAlert, Building2, Users, UserPlus,
   DollarSign, Database, HardHat, Settings,
   ChevronDown, ChevronLeft, ChevronsDown, ChevronsUp,
-  LogOut, User, Shield, Truck, CreditCard
+  LogOut, User, Shield, Truck, CreditCard,
+  Tractor, Wrench, Box, Briefcase, Globe,
+  TrendingUp, BarChart2, Activity, Calendar,
+  FileText, AlertTriangle, UserCheck, Clock,
+  Layers, GitMerge, Target, Trash2,
+  CreditCard as CardIcon, PlusCircle
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { Page } from '@/src/types';
@@ -34,8 +39,9 @@ function MoreVertical({ size, className }: { size: number; className?: string })
 
 const ALL_IDS = [
   'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
-  'financeiro', 'compras', 'faturamento', 'contabilidade', 'ativos', 'corporativo', 'almoxarifado-group',
-  'planejamento-controle', 'graficos', 'rdo-group', 'controladoria', 'sesmt',
+  'financeiro', 'suprimentos', 'compras-group', 'faturamento', 'contabilidade', 'ativos-group',
+  'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
+  'almoxarifado-group', 'sesmt', 'corporativo',
 ];
 
 const SECTION_IDS = ['gerenciamento', 'administrativo', 'engenharia', 'configuracoes'];
@@ -47,9 +53,9 @@ const SECTIONS = [
     icon: <LayoutDashboard size={16} />,
     type: 'flat' as const,
     items: [
-      { id: 'dashboard' as Page, label: 'Dashboard', icon: <LayoutDashboard size={15} /> },
-      { id: 'indicadores' as Page, label: 'Indicadores', icon: <BarChart3 size={15} /> },
-      { id: 'kanban' as Page, label: 'Kanban', icon: <KanbanIcon size={15} /> },
+      { id: 'dashboard' as Page, label: 'Dashboard', icon: <LayoutDashboard size={14} /> },
+      { id: 'indicadores' as Page, label: 'Indicadores', icon: <BarChart3 size={14} /> },
+      { id: 'kanban' as Page, label: 'Kanban', icon: <KanbanIcon size={14} /> },
     ],
   },
   {
@@ -59,54 +65,36 @@ const SECTIONS = [
     type: 'grouped' as const,
     groups: [
       {
-        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
+        id: 'financeiro', label: 'Financeiro', icon: <Wallet size={15} />,
         items: [
-          { id: 'estoque' as Page, label: 'Estoque' },
-          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque' },
+          { id: 'contas-a-pagar' as Page, label: 'Contas a Pagar', icon: <CreditCard size={13} /> },
+          { id: 'fluxo-caixa' as Page, label: 'Fluxo de Caixa', icon: <TrendingUp size={13} /> },
+          { id: 'grafico-financeiro' as Page, label: 'Gráfico Financeiro', icon: <BarChart2 size={13} /> },
+          { id: 'contas-a-receber' as Page, label: 'Contas a Receber', icon: <Receipt size={13} /> },
         ],
       },
       {
-        id: 'ativos', label: 'Ativos Operacionais', icon: <Truck size={15} />,
+        id: 'suprimentos', label: 'Suprimentos', icon: <Package size={15} />,
         items: [
-          { id: 'equipamentos' as Page, label: 'Equipamentos' },
-          { id: 'ferramentas' as Page, label: 'Ferramentas' },
-          { id: 'maquinas' as Page, label: 'Máquinas' },
-        ],
-      },
-      {
-        id: 'compras', label: 'Compras', icon: <ShoppingCart size={15} />,
-        items: [
-          { id: 'pedido-compra' as Page, label: 'Pedido de Compra' },
-          { id: 'orcamentos-compras' as Page, label: 'Orçamentos' },
-          { id: 'insumos' as Page, label: 'Insumos' },
-        ],
-      },
-      {
-        id: 'contabilidade', label: 'Contabilidade', icon: <BookOpen size={15} />,
-        items: [
-          { id: 'certificados' as Page, label: 'Certificados e Certidões' },
-        ],
-      },
-      {
-        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
-        items: [
-          { id: 'empresas' as Page, label: 'Empresas' },
-          { id: 'colaboradores' as Page, label: 'Colaboradores' },
-          { id: 'funcoes' as Page, label: 'Funções' },
+          { id: 'almoxarifado' as Page, label: 'Almoxarifado', icon: <Box size={13} /> },
+          { id: 'pedido-compra' as Page, label: 'Compras', icon: <ShoppingCart size={13} /> },
+          { id: 'insumos' as Page, label: 'Insumos', icon: <Database size={13} /> },
+          { id: 'orcamentos-compras' as Page, label: 'Orçamentos', icon: <FileText size={13} /> },
         ],
       },
       {
         id: 'faturamento', label: 'Faturamento', icon: <Receipt size={15} />,
         items: [
-          { id: 'contas-a-receber' as Page, label: 'Contas a Receber' },
+          { id: 'contas-a-receber' as Page, label: 'Contas a Receber', icon: <Receipt size={13} /> },
+          { id: 'certificados' as Page, label: 'Certificados e Certidões', icon: <Shield size={13} /> },
         ],
       },
       {
-        id: 'financeiro', label: 'Financeiro', icon: <Wallet size={15} />,
+        id: 'ativos-group', label: 'Ativos Operacionais', icon: <Truck size={15} />,
         items: [
-          { id: 'contas-a-pagar' as Page, label: 'Contas a Pagar' },
-          { id: 'fluxo-caixa' as Page, label: 'Fluxo de Caixa' },
-          { id: 'grafico-financeiro' as Page, label: 'Gráfico Financeiro' },
+          { id: 'equipamentos' as Page, label: 'Equipamentos', icon: <Settings size={13} /> },
+          { id: 'maquinas' as Page, label: 'Máquinas', icon: <Tractor size={13} /> },
+          { id: 'ferramentas' as Page, label: 'Ferramentas', icon: <Wrench size={13} /> },
         ],
       },
     ],
@@ -118,54 +106,61 @@ const SECTIONS = [
     type: 'grouped' as const,
     groups: [
       {
-        id: 'controladoria', label: 'Controladoria', icon: <CheckSquare size={15} />,
+        id: 'planejamento-controle', label: 'Planejamento e Controle', icon: <GitBranch size={15} />,
         items: [
-          { id: 'controle-qualidade' as Page, label: 'Controle de Qualidade' },
-          { id: 'controle-tecnico' as Page, label: 'Controle Técnico' },
-          { id: 'medicoes' as Page, label: 'Medições' },
-        ],
-      },
-      {
-        id: 'rdo-group', label: 'Diário de Obra (RDO)', icon: <ClipboardList size={15} />,
-        items: [
-          { id: 'rdo' as Page, label: 'Gerenciar RDO' },
-          { id: 'rdorelatorio' as Page, label: 'Relatórios' },
+          { id: 'obras' as Page, label: 'Obras', icon: <HardHat size={13} /> },
+          { id: 'cdc' as Page, label: 'Centro de Custos', icon: <DollarSign size={13} /> },
+          { id: 'projetos' as Page, label: 'Projetos', icon: <Layers size={13} /> },
+          { id: 'compatibilizacao' as Page, label: 'Compatibilização', icon: <GitMerge size={13} /> },
+          { id: 'orcamentos-engenharia' as Page, label: 'Orçamentos', icon: <FileText size={13} /> },
+          { id: 'cronograma-fisico' as Page, label: 'Cronograma Físico', icon: <Calendar size={13} /> },
+          { id: 'cronograma-fisico-financeiro' as Page, label: 'Cronograma Físico-Financ.', icon: <Clock size={13} /> },
         ],
       },
       {
         id: 'graficos', label: 'Gráficos', icon: <PieChart size={15} />,
         items: [
-          { id: 'gantt' as Page, label: 'Gráfico de Gantt' },
-          { id: 'curva-s' as Page, label: 'Curva S' },
-          { id: 'curva-abc' as Page, label: 'Curva ABC' },
-          { id: 'desempenho' as Page, label: 'Desempenho (P x R)' },
-          { id: 'histograma' as Page, label: 'Histograma' },
-          { id: 'produtividade' as Page, label: 'Produtividade' },
+          { id: 'gantt' as Page, label: 'Gráfico de Gantt', icon: <BarChart2 size={13} /> },
+          { id: 'curva-s' as Page, label: 'Curva S', icon: <TrendingUp size={13} /> },
+          { id: 'curva-abc' as Page, label: 'Curva ABC', icon: <BarChart3 size={13} /> },
+          { id: 'desempenho' as Page, label: 'Desempenho (P x R)', icon: <Target size={13} /> },
+          { id: 'histograma' as Page, label: 'Histograma', icon: <BarChart2 size={13} /> },
+          { id: 'produtividade' as Page, label: 'Produtividade', icon: <Activity size={13} /> },
         ],
       },
       {
-        id: 'planejamento-controle', label: 'Planejamento e Controle', icon: <GitBranch size={15} />,
+        id: 'rdo-group', label: 'Diário de Obra (RDO)', icon: <ClipboardList size={15} />,
         items: [
-          { id: 'projetos' as Page, label: 'Projetos' },
-          { id: 'compatibilizacao' as Page, label: 'Compatibilização' },
-          { id: 'orcamentos-engenharia' as Page, label: 'Orçamentos' },
-          { id: 'cronograma-fisico' as Page, label: 'Cronograma Físico' },
-          { id: 'cronograma-fisico-financeiro' as Page, label: 'Cronograma Físico-Financ.' },
-          { id: 'obras' as Page, label: 'Obras' },
-          { id: 'cdc' as Page, label: 'Centro de Custos' },
+          { id: 'rdo' as Page, label: 'Gerenciar RDO', icon: <PlusCircle size={13} /> },
+          { id: 'rdorelatorio' as Page, label: 'Relatórios', icon: <FileText size={13} /> },
+        ],
+      },
+      {
+        id: 'controladoria', label: 'Controladoria', icon: <CheckSquare size={15} />,
+        items: [
+          { id: 'controle-qualidade' as Page, label: 'Controle de Qualidade', icon: <Shield size={13} /> },
+          { id: 'controle-tecnico' as Page, label: 'Controle Técnico', icon: <Settings size={13} /> },
+          { id: 'medicoes' as Page, label: 'Medições', icon: <Activity size={13} /> },
+        ],
+      },
+      {
+        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
+        items: [
+          { id: 'estoque' as Page, label: 'Estoque', icon: <Box size={13} /> },
+          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque', icon: <FileText size={13} /> },
         ],
       },
       {
         id: 'sesmt', label: 'Segurança (SESMT)', icon: <ShieldAlert size={15} />,
         items: [
-          { id: 'ficha-epis' as Page, label: 'Ficha de EPIs' },
-          { id: 'dds' as Page, label: 'DDS' },
-          { id: 'risco-zero' as Page, label: 'Risco Zero' },
-          { id: 'cat' as Page, label: 'CAT' },
-          { id: 'pgr' as Page, label: 'PGR' },
-          { id: 'pcmso' as Page, label: 'PCMSO' },
-          { id: 'ltcat' as Page, label: 'LTCAT' },
-          { id: 'pgrcc' as Page, label: 'PGRCC' },
+          { id: 'ficha-epis' as Page, label: 'Ficha de EPIs', icon: <UserCheck size={13} /> },
+          { id: 'dds' as Page, label: 'DDS', icon: <Users size={13} /> },
+          { id: 'risco-zero' as Page, label: 'Risco Zero', icon: <AlertTriangle size={13} /> },
+          { id: 'cat' as Page, label: 'CAT', icon: <FileText size={13} /> },
+          { id: 'pgr' as Page, label: 'PGR', icon: <BookOpen size={13} /> },
+          { id: 'pcmso' as Page, label: 'PCMSO', icon: <Activity size={13} /> },
+          { id: 'ltcat' as Page, label: 'LTCAT', icon: <FileText size={13} /> },
+          { id: 'pgrcc' as Page, label: 'PGRCC', icon: <Trash2 size={13} /> },
         ],
       },
     ],
@@ -175,9 +170,18 @@ const SECTIONS = [
     label: 'Configurações',
     icon: <Settings size={16} />,
     type: 'mixed' as const,
-    groups: [],
+    groups: [
+      {
+        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
+        items: [
+          { id: 'empresas' as Page, label: 'Empresas / Fornecedores', icon: <Globe size={13} /> },
+          { id: 'colaboradores' as Page, label: 'Colaboradores', icon: <UserPlus size={13} /> },
+          { id: 'funcoes' as Page, label: 'Funções', icon: <Briefcase size={13} /> },
+        ],
+      },
+    ],
     flatItems: [
-      { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CreditCard size={15} /> },
+      { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CardIcon size={15} /> },
       { id: 'configuracoes' as Page, label: 'Configurações', icon: <Settings size={15} /> },
     ],
   },
@@ -196,7 +200,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
 
   const isSectionOpen = (id: string) => openGroups.includes(id);
   const isGroupOpen = (id: string) => openGroups.includes(id);
-
   const allExpanded = SECTION_IDS.every(id => openGroups.includes(id));
 
   const toggleAll = () => {
@@ -223,17 +226,13 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
             <div className="text-[10px] text-slate-400 mt-0.5 font-medium">EVOLUTION EMPREENDIMENTOS</div>
           </div>
         )}
-        {/* Botão sutil expandir/retrair tudo */}
         {!isCollapsed && (
           <button
             onClick={toggleAll}
             title={allExpanded ? 'Retrair tudo' : 'Expandir tudo'}
             className="w-6 h-6 flex items-center justify-center rounded-md text-slate-300 hover:text-blue-500 hover:bg-blue-50 transition-all duration-200"
           >
-            {allExpanded
-              ? <ChevronsUp size={14} />
-              : <ChevronsDown size={14} />
-            }
+            {allExpanded ? <ChevronsUp size={14} /> : <ChevronsDown size={14} />}
           </button>
         )}
         <button
@@ -250,7 +249,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
           const sectionOpen = isSectionOpen(section.id);
           return (
             <div key={section.id} className="mb-1 px-2">
-              {/* Section header */}
               <button
                 onClick={() => toggleGroup(section.id)}
                 className={cn(
@@ -266,15 +264,11 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                 {!isCollapsed && (
                   <>
                     <span className="flex-1 text-left">{section.label}</span>
-                    <ChevronDown
-                      size={14}
-                      className={cn('transition-transform duration-200', sectionOpen ? 'rotate-180 text-white' : 'text-slate-400')}
-                    />
+                    <ChevronDown size={14} className={cn('transition-transform duration-200', sectionOpen ? 'rotate-180 text-white' : 'text-slate-400')} />
                   </>
                 )}
               </button>
 
-              {/* Section content */}
               {!isCollapsed && sectionOpen && (
                 <div className="mt-1 mb-2 border-l-2 border-blue-100 ml-4 pl-2">
 
@@ -284,15 +278,13 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                       key={item.id}
                       onClick={() => setActivePage(item.id)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
+                        'w-full flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
                         activePage === item.id
                           ? 'bg-blue-600 text-white font-semibold'
                           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                       )}
                     >
-                      <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>
-                        {item.icon}
-                      </span>
+                      <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>{item.icon}</span>
                       {item.label}
                     </button>
                   ))}
@@ -309,14 +301,9 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         )}
                       >
-                        <span className={cn('shrink-0', isGroupOpen(group.id) ? 'text-blue-600' : 'text-slate-400')}>
-                          {group.icon}
-                        </span>
+                        <span className={cn('shrink-0', isGroupOpen(group.id) ? 'text-blue-600' : 'text-slate-400')}>{group.icon}</span>
                         <span className="flex-1 text-left">{group.label}</span>
-                        <ChevronDown
-                          size={13}
-                          className={cn('text-slate-400 transition-transform duration-200', isGroupOpen(group.id) && 'rotate-180 text-blue-500')}
-                        />
+                        <ChevronDown size={13} className={cn('text-slate-400 transition-transform duration-200', isGroupOpen(group.id) && 'rotate-180 text-blue-500')} />
                       </button>
 
                       {isGroupOpen(group.id) && (
@@ -326,12 +313,13 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                               key={item.id}
                               onClick={() => setActivePage(item.id)}
                               className={cn(
-                                'w-full flex items-center px-3 py-1.5 text-[12.5px] rounded-lg transition-all duration-150 mb-0.5',
+                                'w-full flex items-center gap-2.5 px-3 py-1.5 text-[12.5px] rounded-lg transition-all duration-150 mb-0.5',
                                 activePage === item.id
                                   ? 'bg-blue-50 text-blue-700 font-semibold'
                                   : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
                               )}
                             >
+                              <span className={cn('shrink-0', activePage === item.id ? 'text-blue-600' : 'text-slate-400')}>{item.icon}</span>
                               {item.label}
                             </button>
                           ))}
@@ -346,15 +334,13 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                       key={item.id}
                       onClick={() => setActivePage(item.id)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
+                        'w-full flex items-center gap-2.5 px-3 py-2 text-[13px] rounded-lg transition-all duration-150 mb-0.5',
                         activePage === item.id
                           ? 'bg-blue-600 text-white font-semibold'
                           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                       )}
                     >
-                      <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>
-                        {item.icon}
-                      </span>
+                      <span className={cn('shrink-0', activePage === item.id ? 'text-white' : 'text-slate-400')}>{item.icon}</span>
                       {item.label}
                     </button>
                   ))}
