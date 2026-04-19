@@ -82,7 +82,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
             { id: 'contas-pagar', label: 'Contas a Pagar' },
             { id: 'fluxo-caixa', label: 'Fluxo de Caixa' },
             { id: 'grafico-financeiro', label: 'Gráfico Financeiro' },
-            { id: 'cdc', label: 'Centro de Custos' },
           ]
         },
         {
@@ -175,13 +174,27 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
       label: 'Configurações',
       icon: <Settings size={18} />,
       items: [
-        { id: 'corporativo', label: 'Corporativo' },
-        { id: 'colaboradores', label: 'RH' },
+        { id: 'cdc', label: 'Centro de Custos' },
         { id: 'insumos', label: 'Insumos' },
         { id: 'obras', label: 'Obras' },
         { id: 'ativos-operacionais', label: 'Ativos Operacionais' },
         { id: 'planos-assinatura', label: 'Planos de Assinatura' },
         { id: 'configuracoes-geral', label: 'Configurações' },
+      ],
+      subGroups: [
+        {
+          label: 'Corporativo',
+          items: [
+            { id: 'empresas', label: 'Empresas' },
+          ]
+        },
+        {
+          label: 'RH',
+          items: [
+            { id: 'colaboradores', label: 'Colaboradores' },
+            { id: 'funcoes', label: 'Funções' },
+          ]
+        },
       ]
     },
   ];
@@ -236,21 +249,6 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
 
             {!isCollapsed && openGroups.includes(group.id) && (
               <div className="mt-1 ml-4 border-l border-slate-100 space-y-0.5">
-                {group.items.map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActivePage(item.id)}
-                    className={cn(
-                      "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
-                      activePage === item.id
-                        ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
-                        : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-
                 {group.subGroups?.map(sub => (
                   <div key={sub.label} className="mt-3">
                     <div className="pl-6 pr-3 py-1 text-[9px] font-bold tracking-[1.6px] uppercase text-slate-400 flex items-center gap-2">
@@ -271,6 +269,21 @@ export function Sidebar({ activePage, setActivePage, isCollapsed, setIsCollapsed
                       </button>
                     ))}
                   </div>
+                ))}
+
+                {group.items.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActivePage(item.id)}
+                    className={cn(
+                      "w-full flex items-center gap-3 pl-6 pr-3 py-2 text-left text-xs transition-all rounded-r-xl",
+                      activePage === item.id
+                        ? "text-accent-primary font-bold bg-accent-primary/5 border-l-2 border-accent-primary -ml-[2px]"
+                        : "text-text-muted hover:text-accent-primary hover:bg-slate-50"
+                    )}
+                  >
+                    {item.label}
+                  </button>
                 ))}
               </div>
             )}
