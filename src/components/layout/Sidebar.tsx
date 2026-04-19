@@ -41,7 +41,7 @@ const ALL_IDS = [
   'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
   'financeiro', 'suprimentos', 'compras-group', 'faturamento', 'contabilidade', 'ativos-group',
   'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
-  'almoxarifado-group', 'sesmt', 'corporativo',
+  'sesmt', 'corporativo',
 ];
 
 const SECTION_IDS = ['gerenciamento', 'administrativo', 'engenharia', 'configuracoes'];
@@ -97,6 +97,14 @@ const SECTIONS = [
           { id: 'ferramentas' as Page, label: 'Ferramentas', icon: <Wrench size={13} /> },
         ],
       },
+      {
+        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
+        items: [
+          { id: 'empresas' as Page, label: 'Empresas / Fornecedores', icon: <Globe size={13} /> },
+          { id: 'colaboradores' as Page, label: 'Colaboradores', icon: <UserPlus size={13} /> },
+          { id: 'funcoes' as Page, label: 'Funções', icon: <Briefcase size={13} /> },
+        ],
+      },
     ],
   },
   {
@@ -144,13 +152,6 @@ const SECTIONS = [
         ],
       },
       {
-        id: 'almoxarifado-group', label: 'Almoxarifado', icon: <Package size={15} />,
-        items: [
-          { id: 'estoque' as Page, label: 'Estoque', icon: <Box size={13} /> },
-          { id: 'relatorio-estoque' as Page, label: 'Relatório de Estoque', icon: <FileText size={13} /> },
-        ],
-      },
-      {
         id: 'sesmt', label: 'Segurança (SESMT)', icon: <ShieldAlert size={15} />,
         items: [
           { id: 'ficha-epis' as Page, label: 'Ficha de EPIs', icon: <UserCheck size={13} /> },
@@ -170,16 +171,7 @@ const SECTIONS = [
     label: 'Configurações',
     icon: <Settings size={16} />,
     type: 'mixed' as const,
-    groups: [
-      {
-        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
-        items: [
-          { id: 'empresas' as Page, label: 'Empresas / Fornecedores', icon: <Globe size={13} /> },
-          { id: 'colaboradores' as Page, label: 'Colaboradores', icon: <UserPlus size={13} /> },
-          { id: 'funcoes' as Page, label: 'Funções', icon: <Briefcase size={13} /> },
-        ],
-      },
-    ],
+    groups: [],
     flatItems: [
       { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CardIcon size={15} /> },
       { id: 'configuracoes' as Page, label: 'Configurações', icon: <Settings size={15} /> },
