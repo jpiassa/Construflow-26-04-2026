@@ -34,9 +34,9 @@ function MoreVertical({ size, className }: { size: number; className?: string })
 
 const ALL_IDS = [
   'gerenciamento', 'administrativo', 'engenharia', 'configuracoes',
-  'financeiro', 'compras', 'faturamento', 'contabilidade', 'ativos',
+  'financeiro', 'compras', 'faturamento', 'contabilidade', 'ativos', 'corporativo',
   'planejamento-controle', 'graficos', 'rdo-group', 'controladoria',
-  'almoxarifado-group', 'sesmt', 'corporativo',
+  'almoxarifado-group', 'sesmt',
 ];
 
 const SECTION_IDS = ['gerenciamento', 'administrativo', 'engenharia', 'configuracoes'];
@@ -72,6 +72,7 @@ const SECTIONS = [
         items: [
           { id: 'pedido-compra' as Page, label: 'Pedido de Compra' },
           { id: 'orcamentos-compras' as Page, label: 'Orçamentos' },
+          { id: 'insumos' as Page, label: 'Insumos' },
         ],
       },
       {
@@ -90,6 +91,14 @@ const SECTIONS = [
         id: 'ativos', label: 'Ativos Operacionais', icon: <Truck size={15} />,
         items: [
           { id: 'ativos-operacionais' as Page, label: 'Ativos Operacionais' },
+        ],
+      },
+      {
+        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
+        items: [
+          { id: 'empresas' as Page, label: 'Empresas' },
+          { id: 'colaboradores' as Page, label: 'Colaboradores' },
+          { id: 'funcoes' as Page, label: 'Funções' },
         ],
       },
     ],
@@ -165,18 +174,8 @@ const SECTIONS = [
     label: 'Configurações',
     icon: <Settings size={16} />,
     type: 'mixed' as const,
-    groups: [
-      {
-        id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
-        items: [
-          { id: 'empresas' as Page, label: 'Empresas' },
-          { id: 'colaboradores' as Page, label: 'Colaboradores' },
-          { id: 'funcoes' as Page, label: 'Funções' },
-        ],
-      },
-    ],
+    groups: [],
     flatItems: [
-      { id: 'insumos' as Page, label: 'Insumos', icon: <Database size={15} /> },
       { id: 'planos-assinatura' as Page, label: 'Planos de Assinatura', icon: <CreditCard size={15} /> },
       { id: 'configuracoes' as Page, label: 'Configurações', icon: <Settings size={15} /> },
     ],
