@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { PlusCircle, Search, X, Save, HardHat, Users, Briefcase, Layers, Pencil } from 'lucide-react';
+import { PlusCircle, Search, X, Save, HardHat, Users, Briefcase, Layers, Pencil, FileDown, FileSpreadsheet } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 type Nivel = 'Direção' | 'Gestão' | 'Técnica' | 'Operacional';
 type CorCapacete = 'Branco' | 'Amarelo' | 'Vermelho' | 'Cinza' | 'Verde' | 'Laranja' | 'Azul' | 'Preto';
@@ -35,78 +38,79 @@ const NIVEL_STYLE: Record<Nivel, string> = {
 };
 
 const FUNCOES_DATA: Funcao[] = [
-  { nivel:'Direção',    setor:'Administrativo',   subsetor:'Diretoria',             alocado:'Matriz',           funcao:'Diretor(a)',                          escolaridade:'Superior completo (Adm, Eng. ou afins)',                              epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Elétrica',              alocado:'Canteiro de Obras',funcao:'Encarregado de Elétrica',             escolaridade:'Médio + curso profissionalizante',                                    epis:'Capacete, Botina dielétrica, Luvas',          capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Elétrica',              alocado:'Canteiro de Obras',funcao:'Engenheiro(a) Eletricista',           escolaridade:'Superior em Eng. Elétrica + CREA',                                   epis:'Capacete, Botina dielétrica, Luvas',          capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Engenharia',            alocado:'Canteiro de Obras',funcao:'Engenheiro(a) Civil',                 escolaridade:'Superior em Eng. Civil + CREA',                                      epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Canteiro de Obras',subsetor:'Ferragem',              alocado:'Canteiro de Obras',funcao:'Encarregado de Armador',              escolaridade:'Médio completo',                                                     epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Hidráulica',            alocado:'Canteiro de Obras',funcao:'Encarregado de Hidráulica',           escolaridade:'Médio + curso profissionalizante',                                    epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Logística',             alocado:'Canteiro de Obras',funcao:'Encarregado de Almoxarifado',         escolaridade:'Superior em Administração/Logística',                                epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Canteiro de Obras',subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Contramestre',                        escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Mestre de Obras',                     escolaridade:'Médio completo + experiência',                                       epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Supervisor Administrativo de Obras',  escolaridade:'Superior completo (Adm ou Eng.)',                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Administrador',                       escolaridade:'Superior completo em Administração/Contábeis',                       epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Contabilidade',         alocado:'Matriz',           funcao:'Contador',                            escolaridade:'Superior Completo em Ciências Contábeis + CRC',                      epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Departamento Pessoal',  alocado:'Matriz',           funcao:'Analista de DP',                      escolaridade:'Superior em Administração/Contábeis',                                epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Orçamento',             alocado:'Matriz',           funcao:'Orçamentista',                        escolaridade:'Superior Eng. ou Técnico Edificações',                               epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Planejamento',          alocado:'Matriz',           funcao:'Gerente de Projetos',                 escolaridade:'Superior completo em Engenharia/Arquitetura',                        epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Recursos Humanos',      alocado:'Matriz',           funcao:'Gerente de RH',                       escolaridade:'Superior em RH/Psicologia/Adm',                                      epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'SESMT',            subsetor:'Segurança do Trabalho', alocado:'Matriz',           funcao:'Eng. de Segurança do Trabalho',       escolaridade:'Eng. + Pós em SST + CREA',                                           epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Canteiro de Obras',subsetor:'Metálica',              alocado:'Canteiro de Obras',funcao:'Encarregado de Serralheria',          escolaridade:'Médio completo',                                                     epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Canteiro de Obras',subsetor:'Revestimento Cerâmico', alocado:'Canteiro de Obras',funcao:'Encarregado de Revestimento Cerâmico',escolaridade:'Médio completo',                                                     epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Canteiro de Obras',subsetor:'Elétrica',              alocado:'Canteiro de Obras',funcao:'Encarregado de Elétrica',             escolaridade:'Médio completo',                                                     epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Supervisor de Compras',               escolaridade:'Superior em Administração/Engenharia/Arquitetura',                   epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Gestão',     setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Supervisor Financeiro',               escolaridade:'Superior em Administração/Engenharia/Arquitetura',                   epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Carpintaria',           alocado:'Canteiro de Obras',funcao:'Auxiliar de Carpinteiro',             escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Carpintaria',           alocado:'Canteiro de Obras',funcao:'Carpinteiro',                         escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas, Óculos',             capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Elétrica',              alocado:'Canteiro de Obras',funcao:'Auxiliar de Eletricista',             escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina dielétrica, Luvas',          capacete:'Vermelho'},
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Engenharia',            alocado:'Canteiro de Obras',funcao:'Auxiliar de Engenharia',              escolaridade:'Superior em andamento',                                              epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Engenharia',            alocado:'Canteiro de Obras',funcao:'Estagiário(a)',                       escolaridade:'Superior em andamento em Engenharia',                                epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Ferragem',              alocado:'Canteiro de Obras',funcao:'Armador',                             escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas',                     capacete:'Cinza'   },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Laboratório',           alocado:'Canteiro de Obras',funcao:'Auxiliar de Laboratório',             escolaridade:'Médio completo',                                                     epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Ferragem',              alocado:'Canteiro de Obras',funcao:'Auxiliar de Armador',                 escolaridade:'Fundamental incompleto',                                             epis:'Capacete, Botina, Luvas',                     capacete:'Cinza'   },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Hidráulica',            alocado:'Canteiro de Obras',funcao:'Auxiliar de Encanador',               escolaridade:'Fundamental incompleto',                                             epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Logística',             alocado:'Canteiro de Obras',funcao:'Auxiliar de Almoxarife',              escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina',                            capacete:'Verde'   },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Máquinas Pesadas',      alocado:'Canteiro de Obras',funcao:'Operador de Máquinas',                escolaridade:'Fundamental completo + curso específico',                            epis:'Capacete, Botina, Protetor auricular',        capacete:'Laranja' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Máquinas Pesadas',      alocado:'Canteiro de Obras',funcao:'Motorista',                           escolaridade:'Fundamental completo + curso específico',                            epis:'Capacete, Botina, Protetor auricular',        capacete:'Laranja' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Metálica',              alocado:'Canteiro de Obras',funcao:'Auxiliar de Serralheiro',             escolaridade:'Fundamental incompleto',                                             epis:'Capacete, Botina, Luvas',                     capacete:'Cinza'   },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Metálica',              alocado:'Canteiro de Obras',funcao:'Serralheiro',                         escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas, Óculos',             capacete:'Cinza'   },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Recursos Humanos',      alocado:'Canteiro de Obras',funcao:'Estagiário(a)',                       escolaridade:'Médio ou Superior em andamento em Psicologia',                       epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Departamento Pessoal',  alocado:'Matriz',           funcao:'Estagiário(a)',                       escolaridade:'Médio ou Superior em andamento em Admin/Contábeis',                  epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Pintura',               alocado:'Canteiro de Obras',funcao:'Auxiliar de Pintor',                  escolaridade:'Fundamental incompleto',                                             epis:'Capacete, Botina, Máscara',                   capacete:'Azul'    },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Pintura',               alocado:'Canteiro de Obras',funcao:'Pintor',                              escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Máscara',                   capacete:'Azul'    },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Auxiliar Administrativo',             escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Departamento Pessoal',  alocado:'Matriz',           funcao:'Auxiliar de DP',                      escolaridade:'Superior em Administração/Contábeis',                                epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Qualidade',             alocado:'Matriz',           funcao:'Auxiliar de Qualidade',               escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Administrativo',   subsetor:'Recursos Humanos',      alocado:'Matriz',           funcao:'Auxiliar de RH',                      escolaridade:'Superior em RH/Psicologia/Adm',                                      epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Meio Oficial',                        escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Pedreiro',                            escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas, Óculos',             capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Revestimento Cerâmico', alocado:'Canteiro de Obras',funcao:'Azulegista',                          escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Revestimentos',         alocado:'Canteiro de Obras',funcao:'Auxiliar de Azulegista',              escolaridade:'Fundamental incompleto',                                             epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Operacional',setor:'SESMT',            subsetor:'Segurança do Trabalho', alocado:'Canteiro de Obras',funcao:'Auxiliar de SST',                     escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Preto'   },
-  { nivel:'Operacional',setor:'Canteiro de Obras',subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Ajudante / Servente',                 escolaridade:'Fundamental incompleto',                                             epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Técnica',    setor:'Canteiro de Obras',subsetor:'Elétrica',              alocado:'Canteiro de Obras',funcao:'Técnico em Eletrotécnica',            escolaridade:'Curso Técnico em Eletrotécnica',                                     epis:'Capacete, Botina dielétrica',                 capacete:'Vermelho'},
-  { nivel:'Técnica',    setor:'Canteiro de Obras',subsetor:'Elétrica',              alocado:'Canteiro de Obras',funcao:'Eletricista',                         escolaridade:'Médio + curso profissionalizante',                                    epis:'Capacete, Botina dielétrica, Luvas',          capacete:'Vermelho'},
-  { nivel:'Técnica',    setor:'Canteiro de Obras',subsetor:'Hidráulica',            alocado:'Canteiro de Obras',funcao:'Encanador / Bombeiro Hidráulico',     escolaridade:'Fundamental completo',                                               epis:'Capacete, Botina, Luvas',                     capacete:'Amarelo' },
-  { nivel:'Técnica',    setor:'Canteiro de Obras',subsetor:'Logística',             alocado:'Canteiro de Obras',funcao:'Almoxarife',                          escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Verde'   },
-  { nivel:'Técnica',    setor:'Canteiro de Obras',subsetor:'Pintura',               alocado:'Canteiro de Obras',funcao:'Encarregado de Pintura',              escolaridade:'Médio completo',                                                     epis:'Capacete, Botina, Máscara',                   capacete:'Azul'    },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Automação',             alocado:'Canteiro de Obras',funcao:'Técnico em Automação',                escolaridade:'Curso Técnico',                                                      epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Engenharia',            alocado:'Canteiro de Obras',funcao:'Técnico em Edificações',              escolaridade:'Curso Técnico em Edificações',                                       epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Laboratório',           alocado:'Canteiro de Obras',funcao:'Laboratorista',                       escolaridade:'Técnico em Laboratório/Edificações',                                 epis:'Capacete, Botina, Luvas, Óculos',             capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Matriz',                alocado:'Canteiro de Obras',funcao:'Técnico em Planejamento',             escolaridade:'Curso Técnico ou Superior',                                          epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Produção',              alocado:'Canteiro de Obras',funcao:'Apontador',                           escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Qualidade',             alocado:'Canteiro de Obras',funcao:'Técnico em Qualidade',                escolaridade:'Curso Técnico ou Superior',                                          epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Refrigeração',          alocado:'Canteiro de Obras',funcao:'Técnico em Refrigeração',             escolaridade:'Curso Técnico',                                                      epis:'Capacete, Botina, Luvas',                     capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'SESMT',            subsetor:'Segurança do Trabalho', alocado:'Canteiro de Obras',funcao:'Técnico em Segurança do Trabalho',   escolaridade:'Curso Técnico em SST',                                               epis:'Capacete, Botina, Colete',                    capacete:'Preto'   },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Telecom',               alocado:'Canteiro de Obras',funcao:'Técnico em Telecomunicações',         escolaridade:'Curso Técnico',                                                      epis:'Capacete, Botina, Cinturão',                  capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Topografia',            alocado:'Canteiro de Obras',funcao:'Topógrafo',                           escolaridade:'Curso Técnico em Topografia',                                        epis:'Capacete, Botina, Colete',                    capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Assistente Administrativo',           escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Contabilidade',         alocado:'Matriz',           funcao:'Auxiliar de Contabilidade',           escolaridade:'Médio ou Superior em andamento em Ciências Contábeis',               epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Contabilidade',         alocado:'Matriz',           funcao:'Estagiário(a)',                       escolaridade:'Médio ou Superior em andamento em Ciências Contábeis',               epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Planejamento',          alocado:'Matriz',           funcao:'Auxiliar de Planejamento',            escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Recursos Humanos',      alocado:'Matriz',           funcao:'Analista de RH',                      escolaridade:'Superior em RH/Psicologia',                                          epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Comprador',                           escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
-  { nivel:'Técnica',    setor:'Administrativo',   subsetor:'Administração',         alocado:'Matriz',           funcao:'Auxiliar Financeiro',                 escolaridade:'Médio completo',                                                     epis:'Capacete, Botina',                            capacete:'Branco'  },
+  { nivel:'Direção',    setor:'Diretoria Administrativa', subsetor:'Gestão Estratégica',      alocado:'Matriz',          funcao:'Diretor Administrativo',              escolaridade:'Superior completo',          epis:'Capacete, Botina, Colete',    capacete:'Branco'  },
+  { nivel:'Direção',    setor:'Diretoria Administrativa', subsetor:'Gestão Estratégica',      alocado:'Matriz',          funcao:'Estagiário Administrativo',            escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Direção',    setor:'Diretoria de Engenharia',  subsetor:'Gestão Estratégica',      alocado:'Matriz',          funcao:'Diretor de Engenharia',                escolaridade:'Superior completo',          epis:'Capacete, Botina, Colete',    capacete:'Branco'  },
+  { nivel:'Direção',    setor:'Diretoria de Engenharia',  subsetor:'Gestão Estratégica',      alocado:'Matriz',          funcao:'Estagiário de Engenharia',             escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Administração Geral',     alocado:'Matriz',          funcao:'Administrador',                        escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Administração Geral',     alocado:'Matriz',          funcao:'Assistente Administrativo',            escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Administração Geral',     alocado:'Matriz',          funcao:'Auxiliar Administrativo',              escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Administração Geral',     alocado:'Matriz',          funcao:'Estagiário Administrativo',            escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Contabilidade',           alocado:'Matriz',          funcao:'Contador',                             escolaridade:'Superior + CRC',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Contabilidade',           alocado:'Matriz',          funcao:'Auxiliar de Contabilidade',            escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Contabilidade',           alocado:'Matriz',          funcao:'Estagiário Contábil',                  escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Financeiro',              alocado:'Matriz',          funcao:'Supervisor Financeiro',                escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Financeiro',              alocado:'Matriz',          funcao:'Auxiliar Financeiro',                  escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Faturamento',             alocado:'Matriz',          funcao:'Analista de Faturamento',              escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Faturamento',             alocado:'Matriz',          funcao:'Auxiliar de Faturamento',              escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Compras',                 alocado:'Matriz',          funcao:'Supervisor de Compras',                escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Compras',                 alocado:'Matriz',          funcao:'Comprador',                            escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Compras',                 alocado:'Matriz',          funcao:'Auxiliar de Compras',                  escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Recursos Humanos',        alocado:'Matriz',          funcao:'Gerente de RH',                        escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Recursos Humanos',        alocado:'Matriz',          funcao:'Analista de RH',                       escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Recursos Humanos',        alocado:'Matriz',          funcao:'Auxiliar de RH',                       escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Recursos Humanos',        alocado:'Matriz',          funcao:'Estagiário de RH',                     escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Recursos Humanos',        alocado:'Matriz',          funcao:'Assistente Social',                    escolaridade:'Superior em Serviço Social', epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Departamento Pessoal',    alocado:'Matriz',          funcao:'Analista de DP',                       escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Departamento Pessoal',    alocado:'Matriz',          funcao:'Auxiliar de DP',                       escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Administrativo',           subsetor:'Departamento Pessoal',    alocado:'Matriz',          funcao:'Estagiário de DP',                     escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Administrativo',           subsetor:'Jurídico',                alocado:'Matriz',          funcao:'Advogado',                             escolaridade:'Superior + OAB',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Jurídico',                alocado:'Matriz',          funcao:'Analista Jurídico',                    escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Jurídico',                alocado:'Matriz',          funcao:'Assistente Jurídico',                  escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Marketing',               alocado:'Matriz',          funcao:'Analista de Marketing',                escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Marketing',               alocado:'Matriz',          funcao:'Social Media / Designer',              escolaridade:'Médio/Superior',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Administrativo',           subsetor:'Marketing',               alocado:'Matriz',          funcao:'Assistente de Marketing',              escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Projetos',                alocado:'Matriz/Canteiro', funcao:'Engenheiro Civil',                     escolaridade:'Superior + CREA',            epis:'Capacete, Botina, Colete',    capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Projetos Elétricos',      alocado:'Canteiro',        funcao:'Engenheiro Eletricista',               escolaridade:'Superior + CREA',            epis:'Capacete dielétrico, Luvas',  capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Segurança do Trabalho',   alocado:'Matriz',          funcao:'Engenheiro de Segurança do Trabalho',  escolaridade:'Eng. + Pós',                 epis:'Capacete, Botina, Colete',    capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Planejamento',            alocado:'Matriz',          funcao:'Gerente de Projetos',                  escolaridade:'Superior completo',          epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Orçamentos',              alocado:'Matriz',          funcao:'Orçamentista',                         escolaridade:'Superior/Técnico',           epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Projetos',                alocado:'Canteiro',        funcao:'Técnico em Edificações',               escolaridade:'Técnico',                    epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Planejamento',            alocado:'Matriz',          funcao:'Técnico em Planejamento',              escolaridade:'Técnico/Superior',           epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Qualidade',               alocado:'Canteiro',        funcao:'Técnico em Qualidade',                 escolaridade:'Técnico',                    epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Segurança do Trabalho',   alocado:'Canteiro',        funcao:'Técnico em Segurança do Trabalho',     escolaridade:'Técnico',                    epis:'Capacete, Botina, Colete',    capacete:'Preto'   },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Medicina do Trabalho',    alocado:'Matriz',          funcao:'Técnico de Enfermagem do Trabalho',    escolaridade:'Técnico',                    epis:'Capacete',                    capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Medicina do Trabalho',    alocado:'Matriz',          funcao:'Enfermeiro do Trabalho',               escolaridade:'Superior',                   epis:'Capacete',                    capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Medicina do Trabalho',    alocado:'Matriz',          funcao:'Médico do Trabalho',                   escolaridade:'Superior + CRM',             epis:'Capacete',                    capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Topografia',              alocado:'Canteiro',        funcao:'Topógrafo',                            escolaridade:'Técnico',                    epis:'Capacete, Botina, Colete',    capacete:'Branco'  },
+  { nivel:'Técnica',    setor:'Engenharia',               subsetor:'Controle Tecnológico',    alocado:'Canteiro',        funcao:'Laboratorista',                        escolaridade:'Técnico',                    epis:'Capacete, Botina, Luvas',     capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Apoio Técnico',           alocado:'Canteiro',        funcao:'Auxiliar de Engenharia',               escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Apoio Técnico',           alocado:'Canteiro',        funcao:'Estagiário de Engenharia',             escolaridade:'Superior em andamento',      epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Segurança do Trabalho',   alocado:'Canteiro',        funcao:'Auxiliar de SST',                      escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Preto'   },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Execução',                alocado:'Canteiro',        funcao:'Mestre de Obras',                      escolaridade:'Médio + experiência',        epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Execução',                alocado:'Canteiro',        funcao:'Contramestre',                         escolaridade:'Médio completo',             epis:'Capacete, Botina',            capacete:'Branco'  },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Encarregado de Armador',               escolaridade:'Médio completo',             epis:'Capacete, Botina, Luvas',     capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Auxiliar de Armador',                  escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Cinza'   },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Instalações Elétricas',   alocado:'Canteiro',        funcao:'Encarregado de Elétrica',              escolaridade:'Médio/Técnico',              epis:'Capacete dielétrico, Luvas',  capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Instalações Elétricas',   alocado:'Canteiro',        funcao:'Auxiliar de Eletricista',              escolaridade:'Fundamental',                epis:'Capacete dielétrico, Luvas',  capacete:'Vermelho'},
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Instalações Hidráulicas', alocado:'Canteiro',        funcao:'Encarregado de Hidráulica',            escolaridade:'Médio/Técnico',              epis:'Capacete, Botina, Luvas',     capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Instalações Hidráulicas', alocado:'Canteiro',        funcao:'Auxiliar de Encanador',                escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Estruturas Metálicas',    alocado:'Canteiro',        funcao:'Encarregado de Serralheria',           escolaridade:'Médio completo',             epis:'Capacete, Botina, Luvas',     capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Estruturas Metálicas',    alocado:'Canteiro',        funcao:'Auxiliar de Serralheiro',              escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Cinza'   },
+  { nivel:'Gestão',     setor:'Engenharia',               subsetor:'Acabamentos',             alocado:'Canteiro',        funcao:'Encarregado de Pintura',               escolaridade:'Médio completo',             epis:'Capacete, Botina, Máscara',   capacete:'Branco'  },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Acabamentos',             alocado:'Canteiro',        funcao:'Auxiliar de Pintor',                   escolaridade:'Fundamental',                epis:'Capacete, Botina, Máscara',   capacete:'Azul'    },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Pedreiro',                             escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Carpinteiro',                          escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Auxiliar de Carpinteiro',              escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Armador',                              escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Cinza'   },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Servente',                             escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Produção',                alocado:'Canteiro',        funcao:'Meio Oficial',                         escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Acabamentos',             alocado:'Canteiro',        funcao:'Pintor',                               escolaridade:'Fundamental',                epis:'Capacete, Botina, Máscara',   capacete:'Azul'    },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Instalações Elétricas',   alocado:'Canteiro',        funcao:'Eletricista',                          escolaridade:'Médio/Técnico',              epis:'Capacete dielétrico, Luvas',  capacete:'Vermelho'},
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Instalações Hidráulicas', alocado:'Canteiro',        funcao:'Encanador',                            escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Amarelo' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Estruturas Metálicas',    alocado:'Canteiro',        funcao:'Serralheiro',                          escolaridade:'Fundamental',                epis:'Capacete, Botina, Luvas',     capacete:'Cinza'   },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Equipamentos',            alocado:'Canteiro',        funcao:'Operador de Máquinas',                 escolaridade:'Curso específico',           epis:'Capacete, Botina, Protetor',  capacete:'Laranja' },
+  { nivel:'Operacional',setor:'Engenharia',               subsetor:'Logística',               alocado:'Canteiro',        funcao:'Motorista',                            escolaridade:'CNH + curso',                epis:'Capacete, Botina',            capacete:'Laranja' },
 ];
 
 const NIVEIS: Nivel[] = ['Direção', 'Gestão', 'Técnica', 'Operacional'];
@@ -125,13 +129,15 @@ const KPI_STYLE: Record<Nivel, { bg: string; color: string }> = {
   'Operacional':{ bg: 'bg-amber-50',  color: 'text-amber-600'  },
 };
 
+const ALOCADO_OPTIONS = ['Matriz', 'Canteiro', 'Matriz/Canteiro'];
+
 export function FuncoesView() {
   const [search,      setSearch]      = useState('');
   const [filterNivel, setFilterNivel] = useState<Nivel | 'Todos'>('Todos');
   const [filterSetor, setFilterSetor] = useState('Todos');
-  const [showModal,    setShowModal]   = useState(false);
-  const [editingRow,   setEditingRow]  = useState<Funcao | null>(null);
-  const [form, setForm] = useState<Partial<Funcao>>({ nivel: 'Operacional', setor: 'Canteiro de Obras', capacete: 'Amarelo' });
+  const [showModal,   setShowModal]   = useState(false);
+  const [editingRow,  setEditingRow]  = useState<Funcao | null>(null);
+  const [form, setForm] = useState<Partial<Funcao>>({ nivel: 'Operacional', setor: 'Engenharia', alocado: 'Canteiro', capacete: 'Amarelo' });
   const [data, setData] = useState<Funcao[]>(FUNCOES_DATA);
 
   const setores = useMemo(() =>
@@ -142,14 +148,14 @@ export function FuncoesView() {
     const matchQ = !q || f.funcao.toLowerCase().includes(q)
       || f.subsetor.toLowerCase().includes(q)
       || f.setor.toLowerCase().includes(q);
-    const matchN = filterNivel === 'Todos' || f.nivel === filterNivel;
-    const matchS = filterSetor === 'Todos' || f.setor === filterSetor;
-    return matchQ && matchN && matchS;
+    return matchQ
+      && (filterNivel === 'Todos' || f.nivel === filterNivel)
+      && (filterSetor === 'Todos' || f.setor === filterSetor);
   }), [data, search, filterNivel, filterSetor]);
 
   const openNew = () => {
     setEditingRow(null);
-    setForm({ nivel: 'Operacional', setor: 'Canteiro de Obras', capacete: 'Amarelo' });
+    setForm({ nivel: 'Operacional', setor: 'Engenharia', alocado: 'Canteiro', capacete: 'Amarelo' });
     setShowModal(true);
   };
 
@@ -168,23 +174,63 @@ export function FuncoesView() {
     }
     setShowModal(false);
     setEditingRow(null);
-    setForm({ nivel: 'Operacional', setor: 'Canteiro de Obras', capacete: 'Amarelo' });
+    setForm({ nivel: 'Operacional', setor: 'Engenharia', alocado: 'Canteiro', capacete: 'Amarelo' });
   };
 
-  const f = (k: keyof Funcao, v: string) => setForm(p => ({ ...p, [k]: v }));
+  const exportPDF = () => {
+    const doc = new jsPDF({ orientation: 'landscape' });
+    doc.setFontSize(14);
+    doc.text('Quadro de Funções — Evolution Empreendimentos', 14, 15);
+    doc.setFontSize(9);
+    doc.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')} | ${filtered.length} funções`, 14, 22);
+    autoTable(doc, {
+      startY: 27,
+      head: [['Nível', 'Setor', 'Subsetor', 'Alocado', 'Função', 'Escolaridade', 'EPIs', 'Capacete']],
+      body: filtered.map(r => [r.nivel, r.setor, r.subsetor, r.alocado, r.funcao, r.escolaridade, r.epis, r.capacete]),
+      styles: { fontSize: 7.5, cellPadding: 2 },
+      headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      columnStyles: { 4: { fontStyle: 'bold' } },
+    });
+    doc.save('funcoes-evolution.pdf');
+  };
+
+  const exportXLSX = () => {
+    const rows = filtered.map(r => ({
+      'Nível': r.nivel, 'Setor': r.setor, 'Subsetor': r.subsetor,
+      'Alocado': r.alocado, 'Função': r.funcao, 'Escolaridade': r.escolaridade,
+      'EPIs': r.epis, 'Capacete': r.capacete,
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Funções');
+    XLSX.writeFile(wb, 'funcoes-evolution.xlsx');
+  };
+
+  const fld = (k: keyof Funcao, v: string) => setForm(p => ({ ...p, [k]: v }));
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Funções</h1>
           <p className="text-sm text-slate-500 mt-0.5">{data.length} funções cadastradas</p>
         </div>
-        <button onClick={openNew}
-          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
-          <PlusCircle size={16} /> Nova Função
-        </button>
+        <div className="flex gap-2 flex-wrap">
+          <button onClick={exportPDF}
+            className="flex items-center gap-2 px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-xl border border-red-200 transition-colors">
+            <FileDown size={14} /> PDF
+          </button>
+          <button onClick={exportXLSX}
+            className="flex items-center gap-2 px-3 py-2 bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold rounded-xl border border-green-200 transition-colors">
+            <FileSpreadsheet size={14} /> XLSX
+          </button>
+          <button onClick={openNew}
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
+            <PlusCircle size={16} /> Nova Função
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -243,7 +289,7 @@ export function FuncoesView() {
             </thead>
             <tbody>
               {filtered.length === 0 ? (
-                <tr><td colSpan={8} className="text-center py-12 text-slate-400 text-sm">Nenhuma função encontrada.</td></tr>
+                <tr><td colSpan={9} className="text-center py-12 text-slate-400 text-sm">Nenhuma função encontrada.</td></tr>
               ) : filtered.map((row, i) => (
                 <tr key={i} className={cn('border-b border-slate-50 hover:bg-slate-50/80 transition-colors', i % 2 !== 0 && 'bg-slate-50/30')}>
                   <td className="px-4 py-2.5 whitespace-nowrap">
@@ -255,7 +301,8 @@ export function FuncoesView() {
                   <td className="px-4 py-2.5 text-slate-600 text-xs whitespace-nowrap">{row.subsetor}</td>
                   <td className="px-4 py-2.5 whitespace-nowrap">
                     <span className={cn('px-2 py-0.5 rounded-full text-[11px] font-semibold',
-                      row.alocado === 'Matriz' ? 'bg-slate-100 text-slate-600' : 'bg-blue-50 text-blue-700')}>
+                      row.alocado === 'Matriz' ? 'bg-slate-100 text-slate-600' :
+                      row.alocado === 'Canteiro' ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700')}>
                       {row.alocado}
                     </span>
                   </td>
@@ -295,40 +342,39 @@ export function FuncoesView() {
             <form onSubmit={handleSave} className="p-6 grid grid-cols-2 gap-4">
               <div className="col-span-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Função *</label>
-                <input required value={form.funcao || ''} onChange={e => f('funcao', e.target.value)} className="form-input text-sm" placeholder="Ex: Engenheiro Civil" />
+                <input required value={form.funcao || ''} onChange={e => fld('funcao', e.target.value)} className="form-input text-sm" placeholder="Ex: Engenheiro Civil" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nível *</label>
-                <select value={form.nivel} onChange={e => f('nivel', e.target.value)} className="form-input text-sm">
+                <select value={form.nivel} onChange={e => fld('nivel', e.target.value)} className="form-input text-sm">
                   {NIVEIS.map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Setor *</label>
-                <input required value={form.setor || ''} onChange={e => f('setor', e.target.value)} className="form-input text-sm" />
+                <input required value={form.setor || ''} onChange={e => fld('setor', e.target.value)} className="form-input text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Subsetor *</label>
-                <input required value={form.subsetor || ''} onChange={e => f('subsetor', e.target.value)} className="form-input text-sm" />
+                <input required value={form.subsetor || ''} onChange={e => fld('subsetor', e.target.value)} className="form-input text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Alocado *</label>
-                <select value={form.alocado || 'Canteiro de Obras'} onChange={e => f('alocado', e.target.value)} className="form-input text-sm">
-                  <option>Canteiro de Obras</option>
-                  <option>Matriz</option>
+                <select value={form.alocado || 'Canteiro'} onChange={e => fld('alocado', e.target.value)} className="form-input text-sm">
+                  {ALOCADO_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
               <div className="col-span-2">
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Escolaridade</label>
-                <input value={form.escolaridade || ''} onChange={e => f('escolaridade', e.target.value)} className="form-input text-sm" />
+                <input value={form.escolaridade || ''} onChange={e => fld('escolaridade', e.target.value)} className="form-input text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">EPIs</label>
-                <input value={form.epis || ''} onChange={e => f('epis', e.target.value)} className="form-input text-sm" placeholder="Ex: Capacete, Botina" />
+                <input value={form.epis || ''} onChange={e => fld('epis', e.target.value)} className="form-input text-sm" placeholder="Ex: Capacete, Botina" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Cor do Capacete</label>
-                <select value={form.capacete} onChange={e => f('capacete', e.target.value)} className="form-input text-sm">
+                <select value={form.capacete} onChange={e => fld('capacete', e.target.value)} className="form-input text-sm">
                   {(Object.keys(HELMET_COLOR) as CorCapacete[]).map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
