@@ -1,258 +1,418 @@
-import React, { useState } from 'react';
-import { Download, PlusCircle, Search, UserCheck, HardHat, Edit, Trash2, Save, X, Phone, CreditCard, Calendar } from 'lucide-react';
-import { Colaborador } from '@/src/types';
+import React, { useState, useEffect } from 'react';
+import {
+  PlusCircle, Search, Edit, Trash2, Save, X,
+  User, Phone, CreditCard, Calendar, Briefcase,
+  Building2, FileText, HardHat, ChevronDown
+} from 'lucide-react';
 import { cn } from '@/src/lib/utils';
-import { Modal } from '@/src/components/common/Modal';
+import { db } from '@/src/lib/firebase';
+import {
+  collection, addDoc, getDocs, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy
+} from 'firebase/firestore';
 import { DeleteConfirmModal } from '@/src/components/DeleteConfirmModal';
-import { maskCPF, maskPhone, maskDate } from '@/src/lib/masks';
+import { maskCPF, maskPhone } from '@/src/lib/masks';
 
-const COLABORADORES_MOCK: Colaborador[] = [
-  { id: '1', codigo: '001', nome: 'Carlos Lima', cargo: 'Engenheiro Civil', status: 'Ativo', empresa: 'Evolution Empreendimentos', createdAt: '', cpf: '123.456.789-00', telefone: '(44) 9 9999-9999', dataNascimento: '15/05/1985' },
-  { id: '2', codigo: '002', nome: 'Ana Souza', cargo: 'Engenheira Civil', status: 'Ativo', empresa: 'Evolution Empreendimentos', createdAt: '', cpf: '234.567.890-11', telefone: '(44) 9 8888-8888', dataNascimento: '22/08/1990' },
+type Status = 'Ativo' | 'Inativo' | 'Férias' | 'Afastado';
+
+interface Colaborador {
+  id: string;
+  // Pessoais
+  nome: string;
+  cpf: string;
+  dataNascimento: string;
+  telefone: string;
+  // Profissionais
+  cargo: string;
+  empresa: string;
+  dataAdmissao: string;
+  status: Status;
+  // Documentos
+  pis: string;
+  ctps: string;
+  aso: string;
+  // Obras
+  obras: string;
+  createdAt?: any;
+}
+
+const MOCK: Colaborador[] = [
+  { id: '1', nome: 'Carlos Eduardo Lima',    cpf: '123.456.789-00', dataNascimento: '1985-05-15', telefone: '(44) 9 9999-1111', cargo: 'Engenheiro Civil',        empresa: 'Evolution Empreendimentos', dataAdmissao: '2020-03-01', status: 'Ativo',    pis: '123.45678.90-1', ctps: '12345/001', aso: 'ASO-2025-01', obras: 'Res. Solar, Ed. Horizonte' },
+  { id: '2', nome: 'Ana Paula Souza',        cpf: '234.567.890-11', dataNascimento: '1990-08-22', telefone: '(44) 9 8888-2222', cargo: 'Arquiteta',               empresa: 'Evolution Empreendimentos', dataAdmissao: '2021-06-15', status: 'Ativo',    pis: '234.56789.01-2', ctps: '23456/001', aso: 'ASO-2025-02', obras: 'Cond. Premium' },
+  { id: '3', nome: 'Roberto Ferreira',       cpf: '345.678.901-22', dataNascimento: '1978-11-30', telefone: '(44) 9 7777-3333', cargo: 'Mestre de Obras',         empresa: 'Evolution Empreendimentos', dataAdmissao: '2019-01-10', status: 'Ativo',    pis: '345.67890.12-3', ctps: '34567/001', aso: 'ASO-2025-03', obras: 'Galpão Industrial' },
+  { id: '4', nome: 'Juliana Costa',          cpf: '456.789.012-33', dataNascimento: '1993-03-18', telefone: '(44) 9 6666-4444', cargo: 'Técnica de Segurança',    empresa: 'Evolution Empreendimentos', dataAdmissao: '2022-02-01', status: 'Férias',   pis: '456.78901.23-4', ctps: '45678/001', aso: 'ASO-2025-04', obras: 'Todas as obras' },
+  { id: '5', nome: 'Marcos Oliveira',        cpf: '567.890.123-44', dataNascimento: '1982-07-04', telefone: '(44) 9 5555-5555', cargo: 'Pedreiro',                empresa: 'Evolution Empreendimentos', dataAdmissao: '2020-09-15', status: 'Ativo',    pis: '567.89012.34-5', ctps: '56789/001', aso: 'ASO-2025-05', obras: 'Res. Solar' },
+  { id: '6', nome: 'Fernanda Rodrigues',     cpf: '678.901.234-55', dataNascimento: '1988-12-09', telefone: '(44) 9 4444-6666', cargo: 'Eng. Elétrica',           empresa: 'Evolution Empreendimentos', dataAdmissao: '2021-11-20', status: 'Afastado', pis: '678.90123.45-6', ctps: '67890/001', aso: 'ASO-2024-06', obras: 'Ed. Horizonte' },
+  { id: '7', nome: 'Paulo Henrique Nunes',   cpf: '789.012.345-66', dataNascimento: '1975-09-25', telefone: '(44) 9 3333-7777', cargo: 'Encarregado de Obra',     empresa: 'Evolution Empreendimentos', dataAdmissao: '2018-05-05', status: 'Ativo',    pis: '789.01234.56-7', ctps: '78901/001', aso: 'ASO-2025-07', obras: 'Galpão Industrial, Cond. Premium' },
+  { id: '8', nome: 'Aline Martins',          cpf: '890.123.456-77', dataNascimento: '1995-01-14', telefone: '(44) 9 2222-8888', cargo: 'Auxiliar Adm.',           empresa: 'Evolution Empreendimentos', dataAdmissao: '2023-04-01', status: 'Ativo',    pis: '890.12345.67-8', ctps: '89012/001', aso: 'ASO-2025-08', obras: '—' },
+  { id: '9', nome: 'Diego Santos',           cpf: '901.234.567-88', dataNascimento: '1986-06-20', telefone: '(44) 9 1111-9999', cargo: 'Operador de Máquinas',    empresa: 'Evolution Empreendimentos', dataAdmissao: '2020-07-12', status: 'Inativo',  pis: '901.23456.78-9', ctps: '90123/001', aso: 'ASO-2023-09', obras: '—' },
+  { id: '10', nome: 'Camila Teixeira',       cpf: '012.345.678-99', dataNascimento: '1991-04-03', telefone: '(44) 9 9000-0000', cargo: 'Desenhista CAD',          empresa: 'Evolution Empreendimentos', dataAdmissao: '2022-08-10', status: 'Ativo',    pis: '012.34567.89-0', ctps: '01234/001', aso: 'ASO-2025-10', obras: 'Ed. Horizonte' },
 ];
 
+const STATUS_STYLE: Record<Status, string> = {
+  'Ativo':    'bg-green-50  text-green-700  border-green-200',
+  'Inativo':  'bg-slate-100 text-slate-600  border-slate-200',
+  'Férias':   'bg-blue-50   text-blue-700   border-blue-200',
+  'Afastado': 'bg-red-50    text-red-700    border-red-200',
+};
+
+const STATUS_DOT: Record<Status, string> = {
+  'Ativo':    'bg-green-500',
+  'Inativo':  'bg-slate-400',
+  'Férias':   'bg-blue-500',
+  'Afastado': 'bg-red-500',
+};
+
+const EMPTY_FORM: Omit<Colaborador, 'id' | 'createdAt'> = {
+  nome: '', cpf: '', dataNascimento: '', telefone: '',
+  cargo: '', empresa: 'Evolution Empreendimentos', dataAdmissao: '', status: 'Ativo',
+  pis: '', ctps: '', aso: '', obras: '',
+};
+
+const TABS = ['Pessoal', 'Profissional', 'Documentos'] as const;
+type Tab = typeof TABS[number];
+
 export function ColaboradoresView() {
-  const [colaboradores, setColaboradores] = useState<Colaborador[]>(COLABORADORES_MOCK);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingColab, setEditingColab] = useState<Colaborador | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  const [colaboradores, setColaboradores] = useState<Colaborador[]>(MOCK);
+  const [search, setSearch]               = useState('');
+  const [filterStatus, setFilterStatus]   = useState<Status | 'Todos'>('Todos');
+  const [showModal, setShowModal]         = useState(false);
+  const [editing, setEditing]             = useState<Colaborador | null>(null);
+  const [form, setForm]                   = useState<Omit<Colaborador, 'id' | 'createdAt'>>(EMPTY_FORM);
+  const [tab, setTab]                     = useState<Tab>('Pessoal');
+  const [saving, setSaving]               = useState(false);
+  const [deleteId, setDeleteId]           = useState<string | null>(null);
+  const [loadingFirestore, setLoadingFirestore] = useState(false);
 
-  const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    
-    const colabData: Partial<Colaborador> = {
-      nome: formData.get('nome') as string,
-      cargo: formData.get('cargo') as string,
-      empresa: formData.get('empresa') as string,
-      status: formData.get('status') as any,
-      codigo: formData.get('codigo') as string,
-      cpf: formData.get('cpf') as string,
-      telefone: formData.get('telefone') as string,
-      dataNascimento: formData.get('dataNascimento') as string,
+  // Load from Firestore on mount (falls back to mock if offline/empty)
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setLoadingFirestore(true);
+        const q = query(collection(db, 'colaboradores'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const data = snap.docs.map(d => ({ id: d.id, ...d.data() } as Colaborador));
+          setColaboradores(data);
+        }
+      } catch {
+        // Keep mock data if Firestore unavailable
+      } finally {
+        setLoadingFirestore(false);
+      }
     };
+    load();
+  }, []);
 
-    if (editingColab) {
-      setColaboradores(prev => prev.map(c => c.id === editingColab.id ? { ...c, ...colabData } : c));
-    } else {
-      const newColab: Colaborador = {
-        ...colabData as Colaborador,
-        id: Math.random().toString(36).substr(2, 9),
-        createdAt: new Date().toISOString(),
-      };
-      setColaboradores(prev => [newColab, ...prev]);
+  const openNew = () => {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setTab('Pessoal');
+    setShowModal(true);
+  };
+
+  const openEdit = (c: Colaborador) => {
+    setEditing(c);
+    setForm({ nome: c.nome, cpf: c.cpf, dataNascimento: c.dataNascimento, telefone: c.telefone,
+              cargo: c.cargo, empresa: c.empresa, dataAdmissao: c.dataAdmissao, status: c.status,
+              pis: c.pis, ctps: c.ctps, aso: c.aso, obras: c.obras });
+    setTab('Pessoal');
+    setShowModal(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      if (editing) {
+        await updateDoc(doc(db, 'colaboradores', editing.id), { ...form });
+        setColaboradores(p => p.map(c => c.id === editing.id ? { ...c, ...form } : c));
+      } else {
+        const ref = await addDoc(collection(db, 'colaboradores'), { ...form, createdAt: serverTimestamp() });
+        setColaboradores(p => [{ id: ref.id, ...form }, ...p]);
+      }
+    } catch {
+      // Firestore offline — update local state only
+      if (editing) {
+        setColaboradores(p => p.map(c => c.id === editing.id ? { ...c, ...form } : c));
+      } else {
+        setColaboradores(p => [{ id: Math.random().toString(36).slice(2), ...form }, ...p]);
+      }
+    } finally {
+      setSaving(false);
+      setShowModal(false);
     }
-    
-    setIsModalOpen(false);
-    setEditingColab(null);
   };
 
-  const handleDelete = (id: string) => {
-    setItemToDelete(id);
-    setIsDeleteModalOpen(true);
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    try { await deleteDoc(doc(db, 'colaboradores', deleteId)); } catch { /* offline */ }
+    setColaboradores(p => p.filter(c => c.id !== deleteId));
+    setDeleteId(null);
   };
 
-  const confirmDelete = () => {
-    if (itemToDelete) {
-      setColaboradores(prev => prev.filter(c => c.id !== itemToDelete));
-      setIsDeleteModalOpen(false);
-      setItemToDelete(null);
-    }
-  };
+  const f = (k: keyof typeof form, v: string) => setForm(p => ({ ...p, [k]: v }));
 
-  const filteredColaboradores = colaboradores.filter(c => 
-    c.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.cargo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.empresa.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filtered = colaboradores.filter(c => {
+    const q = search.toLowerCase();
+    return (c.nome.toLowerCase().includes(q) || c.cargo.toLowerCase().includes(q) || c.empresa.toLowerCase().includes(q))
+      && (filterStatus === 'Todos' || c.status === filterStatus);
+  });
+
+  const counts = {
+    Ativo:    colaboradores.filter(c => c.status === 'Ativo').length,
+    Inativo:  colaboradores.filter(c => c.status === 'Inativo').length,
+    Férias:   colaboradores.filter(c => c.status === 'Férias').length,
+    Afastado: colaboradores.filter(c => c.status === 'Afastado').length,
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between mb-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
         <div>
-          <div className="text-[10px] tracking-[2px] uppercase text-accent-primary font-bold mb-1.5">⬡ Configurações · RH</div>
-          <h2 className="font-display text-[30px] tracking-[2.5px] text-text-primary leading-[1.1]">Cadastro de Colaboradores</h2>
-          <p className="text-xs text-text-muted mt-1 font-medium">Gestão completa de colaboradores e equipes</p>
+          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Colaboradores</h1>
+          <p className="text-sm text-slate-500 mt-0.5">{colaboradores.length} colaboradores cadastrados</p>
         </div>
-        <div className="flex gap-2">
-          <button className="btn-cancel flex items-center gap-2 font-bold text-[10px] uppercase tracking-wider px-4 h-10 rounded-xl border-slate-200 hover:bg-slate-50 transition-all">
-            <Download size={14} /> Exportar
-          </button>
-          <button 
-            onClick={() => { setEditingColab(null); setIsModalOpen(true); }}
-            className="btn-save flex items-center gap-2 font-bold text-[10px] uppercase tracking-wider px-4 h-10 rounded-xl shadow-lg shadow-accent-primary/20"
-          >
-            <PlusCircle size={14} /> Novo Colaborador
-          </button>
-        </div>
+        <button onClick={openNew}
+          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
+          <PlusCircle size={16} /> Novo Colaborador
+        </button>
       </div>
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input 
-            type="text" 
-            className="form-input pl-9" 
-            placeholder="Buscar por nome, cargo, empresa..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <select className="form-input w-[180px] font-bold text-xs"><option>Todos os Cargos</option></select>
-        <select className="form-input w-[180px] font-bold text-xs"><option>Todos os Status</option></select>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        {filteredColaboradores.map(colab => (
-          <div key={colab.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:border-accent-primary/40 hover:shadow-xl group">
-            <div className="pt-8 pb-6 flex justify-center bg-slate-50 relative overflow-hidden">
-              <div className="w-24 h-24 rounded-full border-4 border-white bg-white flex items-center justify-center text-accent-primary text-2xl font-bold shadow-md relative z-10 group-hover:scale-110 transition-transform duration-500">
-                {colab.nome.split(' ').map(n => n[0]).join('').slice(0, 2)}
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-br from-accent-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      {/* KPI strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {(['Ativo', 'Férias', 'Afastado', 'Inativo'] as Status[]).map(s => (
+          <button key={s} onClick={() => setFilterStatus(filterStatus === s ? 'Todos' : s)}
+            className={cn('kpi-card text-left transition-all',
+              filterStatus === s ? 'ring-2 ring-blue-500 ring-offset-1' : '')}>
+            <div className="flex items-center gap-2 mb-1">
+              <span className={cn('w-2.5 h-2.5 rounded-full', STATUS_DOT[s])} />
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{s}</span>
             </div>
-            <div className="p-5 text-center">
-              <div className="text-[10px] font-mono font-bold text-accent-primary mb-1 tracking-wider">#{colab.codigo}</div>
-              <div className="text-sm font-bold text-text-primary mb-1 truncate group-hover:text-accent-primary transition-colors">{colab.nome}</div>
-              <div className="text-[10.5px] text-text-muted mb-3 font-semibold">{colab.cargo}</div>
-              
-              <div className="space-y-1.5 mb-5">
-                <div className="text-[10px] text-text-secondary flex items-center justify-center gap-1.5 font-medium">
-                  <HardHat size={12} className="text-accent-primary" /> {colab.empresa}
-                </div>
-                <div className="text-[10px] text-text-secondary flex items-center justify-center gap-1.5 font-medium">
-                  <Phone size={12} className="text-accent-primary" /> {colab.telefone}
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-center mb-6">
-                <div className={cn(
-                  "text-[9px] font-bold px-3 py-0.5 rounded-full border",
-                  colab.status === 'Ativo' ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-amber-50 text-amber-600 border-amber-100"
-                )}>
-                  {colab.status}
-                </div>
-              </div>
+            <div className="text-2xl font-bold text-slate-800">{counts[s]}</div>
+          </button>
+        ))}
+      </div>
 
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => { setEditingColab(colab); setIsModalOpen(true); }}
-                  className="flex-1 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-text-secondary hover:text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition-all shadow-sm"
-                >
-                  <Edit size={14} />
+      {/* Search */}
+      <div className="relative max-w-sm">
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input value={search} onChange={e => setSearch(e.target.value)}
+          placeholder="Buscar por nome, cargo..." className="form-input pl-9 text-sm" />
+      </div>
+
+      {/* Cards grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {filtered.map(c => (
+          <div key={c.id}
+            className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:-translate-y-1 hover:shadow-xl hover:border-blue-200 transition-all duration-300 group">
+            {/* Avatar area */}
+            <div className="pt-8 pb-5 flex flex-col items-center bg-gradient-to-b from-blue-50 to-white relative">
+              <div className="w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center text-white text-xl font-bold shadow-lg group-hover:scale-105 transition-transform duration-300">
+                {c.nome.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+              </div>
+              <span className={cn('mt-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold border', STATUS_STYLE[c.status])}>
+                {c.status}
+              </span>
+            </div>
+            {/* Info */}
+            <div className="px-4 pb-4 text-center">
+              <div className="font-bold text-slate-800 text-sm truncate group-hover:text-blue-600 transition-colors">{c.nome}</div>
+              <div className="text-xs text-slate-500 mt-0.5 font-medium">{c.cargo}</div>
+              <div className="flex items-center justify-center gap-1 mt-2 text-[11px] text-slate-400">
+                <Building2 size={11} /> <span className="truncate">{c.empresa}</span>
+              </div>
+              <div className="flex items-center justify-center gap-1 mt-1 text-[11px] text-slate-400">
+                <Phone size={11} /> {c.telefone}
+              </div>
+              {c.obras && c.obras !== '—' && (
+                <div className="flex items-center justify-center gap-1 mt-1 text-[11px] text-slate-400">
+                  <HardHat size={11} /> <span className="truncate">{c.obras}</span>
+                </div>
+              )}
+              {/* Actions */}
+              <div className="flex gap-2 mt-4">
+                <button onClick={() => openEdit(c)}
+                  className="flex-1 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 hover:border-blue-200 transition-all">
+                  <Edit size={13} />
                 </button>
-                <button 
-                  onClick={() => handleDelete(colab.id)}
-                  className="flex-1 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-text-secondary hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-all shadow-sm"
-                >
-                  <Trash2 size={14} />
+                <button onClick={() => setDeleteId(c.id)}
+                  className="flex-1 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-all">
+                  <Trash2 size={13} />
                 </button>
               </div>
             </div>
           </div>
         ))}
+        {filtered.length === 0 && (
+          <div className="col-span-full text-center py-16 text-slate-400">
+            <User size={40} className="mx-auto mb-3 opacity-30" />
+            <p className="text-sm">Nenhum colaborador encontrado.</p>
+          </div>
+        )}
       </div>
 
-      <Modal 
-        isOpen={isModalOpen} 
-        onClose={() => { setIsModalOpen(false); setEditingColab(null); }}
-        title={editingColab ? "Editar Colaborador" : "Novo Colaborador"}
-        size="lg"
-      >
-        <form onSubmit={handleSave} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Nome Completo</label>
-              <input name="nome" defaultValue={editingColab?.nome} className="form-input" placeholder="Ex: Carlos Lima" required />
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-[500] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            {/* Modal header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
+              <h2 className="text-base font-bold text-slate-800">{editing ? 'Editar Colaborador' : 'Novo Colaborador'}</h2>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
             </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Código/Matrícula</label>
-              <input name="codigo" defaultValue={editingColab?.codigo} className="form-input" placeholder="Ex: 001" required />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted flex items-center gap-1.5">
-                <CreditCard size={12} className="text-accent-primary" /> CPF
-              </label>
-              <input 
-                name="cpf" 
-                value={editingColab?.cpf} 
-                onChange={(e) => {
-                  const val = maskCPF(e.target.value);
-                  if (editingColab) setEditingColab({ ...editingColab, cpf: val });
-                }}
-                className="form-input" 
-                placeholder="000.000.000-00" 
-                required 
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted flex items-center gap-1.5">
-                <Phone size={12} className="text-accent-primary" /> Telefone
-              </label>
-              <input 
-                name="telefone" 
-                value={editingColab?.telefone} 
-                onChange={(e) => {
-                  const val = maskPhone(e.target.value);
-                  if (editingColab) setEditingColab({ ...editingColab, telefone: val });
-                }}
-                className="form-input" 
-                placeholder="(00) 0 0000-0000" 
-                required 
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted flex items-center gap-1.5">
-                <Calendar size={12} className="text-accent-primary" /> Data de Nascimento
-              </label>
-              <input 
-                name="dataNascimento" 
-                value={editingColab?.dataNascimento} 
-                onChange={(e) => {
-                  const val = maskDate(e.target.value);
-                  if (editingColab) setEditingColab({ ...editingColab, dataNascimento: val });
-                }}
-                className="form-input" 
-                placeholder="dd/mm/aaaa" 
-                required 
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Cargo</label>
-              <input name="cargo" defaultValue={editingColab?.cargo} className="form-input" placeholder="Ex: Engenheiro Civil" required />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Empresa</label>
-              <input name="empresa" defaultValue={editingColab?.empresa} className="form-input" placeholder="Ex: Evolution Empreendimentos" required />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Status</label>
-              <select name="status" defaultValue={editingColab?.status || 'Ativo'} className="form-input">
-                <option value="Ativo">Ativo</option>
-                <option value="Inativo">Inativo</option>
-                <option value="Férias">Férias</option>
-                <option value="Afastado">Afastado</option>
-              </select>
-            </div>
-          </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-            <button type="button" onClick={() => setIsModalOpen(false)} className="btn-cancel px-6 h-11 rounded-xl font-bold text-[11px] uppercase tracking-wider">Cancelar</button>
-            <button type="submit" className="btn-save px-8 h-11 rounded-xl font-bold text-[11px] uppercase tracking-wider shadow-lg shadow-accent-primary/20 flex items-center gap-2">
-              <Save size={16} /> {editingColab ? "Salvar Alterações" : "Cadastrar Colaborador"}
-            </button>
+            {/* Tabs */}
+            <div className="flex border-b border-slate-100 px-6 shrink-0">
+              {TABS.map(t => (
+                <button key={t} onClick={() => setTab(t)}
+                  className={cn('px-4 py-3 text-xs font-bold transition-colors border-b-2 -mb-px',
+                    tab === t ? 'text-blue-600 border-blue-600' : 'text-slate-400 border-transparent hover:text-slate-700')}>
+                  {t}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-6">
+
+                {/* Tab: Pessoal */}
+                {tab === 'Pessoal' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <User size={11} className="inline mr-1" /> Nome Completo *
+                      </label>
+                      <input required value={form.nome} onChange={e => f('nome', e.target.value)}
+                        className="form-input" placeholder="Ex: Carlos Eduardo Lima" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <CreditCard size={11} className="inline mr-1" /> CPF *
+                      </label>
+                      <input required value={form.cpf}
+                        onChange={e => f('cpf', maskCPF(e.target.value))}
+                        className="form-input" placeholder="000.000.000-00" maxLength={14} />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <Phone size={11} className="inline mr-1" /> Telefone *
+                      </label>
+                      <input required value={form.telefone}
+                        onChange={e => f('telefone', maskPhone(e.target.value))}
+                        className="form-input" placeholder="(00) 9 0000-0000" maxLength={16} />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <Calendar size={11} className="inline mr-1" /> Data de Nascimento
+                      </label>
+                      <input type="date" value={form.dataNascimento} onChange={e => f('dataNascimento', e.target.value)}
+                        className="form-input" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab: Profissional */}
+                {tab === 'Profissional' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <Briefcase size={11} className="inline mr-1" /> Cargo *
+                      </label>
+                      <input required value={form.cargo} onChange={e => f('cargo', e.target.value)}
+                        className="form-input" placeholder="Ex: Engenheiro Civil" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <Building2 size={11} className="inline mr-1" /> Empresa *
+                      </label>
+                      <input required value={form.empresa} onChange={e => f('empresa', e.target.value)}
+                        className="form-input" placeholder="Ex: Evolution Empreendimentos" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <Calendar size={11} className="inline mr-1" /> Data de Admissão
+                      </label>
+                      <input type="date" value={form.dataAdmissao} onChange={e => f('dataAdmissao', e.target.value)}
+                        className="form-input" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Status *</label>
+                      <select value={form.status} onChange={e => f('status', e.target.value as Status)} className="form-input">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                        <option value="Férias">Férias</option>
+                        <option value="Afastado">Afastado</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <HardHat size={11} className="inline mr-1" /> Vínculo com Obras
+                      </label>
+                      <input value={form.obras} onChange={e => f('obras', e.target.value)}
+                        className="form-input" placeholder="Ex: Res. Solar, Ed. Horizonte" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab: Documentos */}
+                {tab === 'Documentos' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <FileText size={11} className="inline mr-1" /> PIS/PASEP
+                      </label>
+                      <input value={form.pis} onChange={e => f('pis', e.target.value)}
+                        className="form-input" placeholder="000.00000.00-0" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <FileText size={11} className="inline mr-1" /> CTPS (Nº / Série)
+                      </label>
+                      <input value={form.ctps} onChange={e => f('ctps', e.target.value)}
+                        className="form-input" placeholder="Ex: 12345/001" />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                        <FileText size={11} className="inline mr-1" /> ASO (Atestado de Saúde Ocupacional)
+                      </label>
+                      <input value={form.aso} onChange={e => f('aso', e.target.value)}
+                        className="form-input" placeholder="Ex: ASO-2025-01 (validade ou número)" />
+                      <p className="text-[10px] text-slate-400 mt-1">Informe o número ou data de validade do ASO vigente.</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 shrink-0 bg-slate-50/50 rounded-b-2xl">
+                <div className="flex gap-1">
+                  {TABS.map((t, i) => (
+                    <button key={t} type="button" onClick={() => setTab(t)}
+                      className={cn('w-2 h-2 rounded-full transition-colors', tab === t ? 'bg-blue-600' : 'bg-slate-300')}
+                      aria-label={t} />
+                  ))}
+                </div>
+                <div className="flex gap-3">
+                  <button type="button" onClick={() => setShowModal(false)} className="btn-cancel">Cancelar</button>
+                  <button type="submit" disabled={saving}
+                    className="btn-save flex items-center gap-2 disabled:opacity-60">
+                    {saving ? <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <Save size={14} />}
+                    {editing ? 'Salvar Alterações' : 'Cadastrar'}
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
-        </form>
-      </Modal>
+        </div>
+      )}
 
       <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDelete}
+        isOpen={!!deleteId}
+        onClose={() => setDeleteId(null)}
+        onConfirm={handleDelete}
         title="Excluir Colaborador"
-        message="Deseja realmente excluir este colaborador? Esta ação não poderá ser desfeita."
+        message="Deseja excluir este colaborador? Esta ação não pode ser desfeita."
       />
     </div>
   );
