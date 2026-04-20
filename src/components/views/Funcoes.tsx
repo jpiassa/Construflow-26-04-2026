@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { PlusCircle, Search, X, Save, HardHat, Users, Briefcase, Layers } from 'lucide-react';
+import { PlusCircle, Search, X, Save, HardHat, Users, Briefcase, Layers, Pencil } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 
 type Nivel = 'Direção' | 'Gestão' | 'Técnica' | 'Operacional';
@@ -129,7 +129,8 @@ export function FuncoesView() {
   const [search,      setSearch]      = useState('');
   const [filterNivel, setFilterNivel] = useState<Nivel | 'Todos'>('Todos');
   const [filterSetor, setFilterSetor] = useState('Todos');
-  const [showModal,   setShowModal]   = useState(false);
+  const [showModal,    setShowModal]   = useState(false);
+  const [editingRow,   setEditingRow]  = useState<Funcao | null>(null);
   const [form, setForm] = useState<Partial<Funcao>>({ nivel: 'Operacional', setor: 'Canteiro de Obras', capacete: 'Amarelo' });
   const [data, setData] = useState<Funcao[]>(FUNCOES_DATA);
 
@@ -146,10 +147,27 @@ export function FuncoesView() {
     return matchQ && matchN && matchS;
   }), [data, search, filterNivel, filterSetor]);
 
+  const openNew = () => {
+    setEditingRow(null);
+    setForm({ nivel: 'Operacional', setor: 'Canteiro de Obras', capacete: 'Amarelo' });
+    setShowModal(true);
+  };
+
+  const openEdit = (row: Funcao) => {
+    setEditingRow(row);
+    setForm({ ...row });
+    setShowModal(true);
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    setData(p => [form as Funcao, ...p]);
+    if (editingRow) {
+      setData(p => p.map(d => d === editingRow ? (form as Funcao) : d));
+    } else {
+      setData(p => [form as Funcao, ...p]);
+    }
     setShowModal(false);
+    setEditingRow(null);
     setForm({ nivel: 'Operacional', setor: 'Canteiro de Obras', capacete: 'Amarelo' });
   };
 
@@ -163,7 +181,7 @@ export function FuncoesView() {
           <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Funções</h1>
           <p className="text-sm text-slate-500 mt-0.5">{data.length} funções cadastradas</p>
         </div>
-        <button onClick={() => setShowModal(true)}
+        <button onClick={openNew}
           className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
           <PlusCircle size={16} /> Nova Função
         </button>
@@ -218,7 +236,7 @@ export function FuncoesView() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50">
-                {['Nível','Setor','Subsetor','Alocado','Função','Escolaridade','EPIs','Capacete'].map(h => (
+                {['Nível','Setor','Subsetor','Alocado','Função','Escolaridade','EPIs','Capacete',''].map(h => (
                   <th key={h} className="text-left px-4 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">{h}</th>
                 ))}
               </tr>
@@ -246,10 +264,15 @@ export function FuncoesView() {
                   <td className="px-4 py-2.5 text-slate-500 text-xs max-w-[160px] truncate" title={row.epis}>{row.epis}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full border-2 border-slate-200 shadow-sm shrink-0"
-                        style={{ backgroundColor: HELMET_COLOR[row.capacete] }} title={row.capacete} />
+                      <HardHat size={18} style={{ color: HELMET_COLOR[row.capacete], filter: row.capacete === 'Branco' ? 'drop-shadow(0 0 1px #94a3b8)' : undefined }} className="shrink-0" />
                       <span className="text-[11px] text-slate-500 whitespace-nowrap">{row.capacete}</span>
                     </div>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <button onClick={() => openEdit(row)}
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-all">
+                      <Pencil size={13} />
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -266,7 +289,7 @@ export function FuncoesView() {
         <div className="fixed inset-0 z-[500] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-800">Nova Função</h2>
+              <h2 className="text-base font-bold text-slate-800">{editingRow ? 'Editar Função' : 'Nova Função'}</h2>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
             </div>
             <form onSubmit={handleSave} className="p-6 grid grid-cols-2 gap-4">
@@ -311,7 +334,7 @@ export function FuncoesView() {
               </div>
               <div className="col-span-2 flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-cancel flex-1">Cancelar</button>
-                <button type="submit" className="btn-save flex-1 justify-center"><Save size={14} /> Salvar</button>
+                <button type="submit" className="btn-save flex-1 justify-center"><Save size={14} /> {editingRow ? 'Salvar Alterações' : 'Salvar'}</button>
               </div>
             </form>
           </div>
