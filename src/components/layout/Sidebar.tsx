@@ -100,7 +100,7 @@ const SECTIONS = [
       {
         id: 'corporativo', label: 'Corporativo', icon: <Building2 size={15} />,
         items: [
-          { id: 'empresas' as Page, label: 'Empresas / Fornecedores', icon: <Globe size={13} /> },
+          { id: 'empresas' as Page, label: 'Fornecedores', icon: <Globe size={13} /> },
           { id: 'colaboradores' as Page, label: 'Colaboradores', icon: <UserPlus size={13} /> },
           { id: 'funcoes' as Page, label: 'Funções', icon: <Briefcase size={13} /> },
         ],

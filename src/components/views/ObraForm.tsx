@@ -6,7 +6,7 @@ import {
 import { Obra, Empresa, Colaborador } from '@/src/types';
 import { planningService, PlanningBase } from '@/src/services/planningService';
 import { cn, formatNumber } from '@/src/lib/utils';
-import { maskCEP, maskPhone, maskCPF, maskCNO } from '@/src/lib/masks';
+import { maskCEP, maskTelefoneCelular, maskCPF, maskCNO, isValidCEP, isValidCNO, errorMessages } from '@/src/utils/masks';
 import { useClickOutside } from '@/src/hooks/useClickOutside';
 
 interface ObraFormProps {
@@ -369,7 +369,7 @@ export function ObraForm({ obra, onClose, onSave, isSaving = false, empresas, co
                     type="text" 
                     className="form-input" 
                     value={formData.tel1 || ''} 
-                    onChange={e => handleInputChange('tel1', maskPhone(e.target.value))}
+                    onChange={e => handleInputChange('tel1', maskTelefoneCelular(e.target.value))}
                     placeholder="(00) 0 0000-0000"
                   />
                 </div>
@@ -379,7 +379,7 @@ export function ObraForm({ obra, onClose, onSave, isSaving = false, empresas, co
                     type="text" 
                     className="form-input" 
                     value={formData.tel2 || ''} 
-                    onChange={e => handleInputChange('tel2', maskPhone(e.target.value))}
+                    onChange={e => handleInputChange('tel2', maskTelefoneCelular(e.target.value))}
                     placeholder="(00) 0 0000-0000"
                   />
                 </div>

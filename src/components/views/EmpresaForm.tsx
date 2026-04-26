@@ -3,7 +3,11 @@ import { X, Save, Building2, MapPin, Phone, Star, Search, CheckCircle2, Users, P
 import { Empresa, Colaborador } from '@/src/types';
 import { cn, openWhatsApp, formatNumber, formatCurrency } from '@/src/lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
-import { maskCNPJ, maskCEP, maskPhone, maskDate } from '@/src/lib/masks';
+import {
+  maskCNPJ, maskCEP, maskTelefoneCelular, maskData,
+  isValidCNPJ, isValidCEP, isValidTelefoneCelular, isValidData,
+  errorMessages,
+} from '@/src/utils/masks';
 import { ColaboradorForm } from './ColaboradorForm';
 
 interface EmpresaFormProps {
@@ -20,6 +24,15 @@ export function EmpresaForm({ empresa, onClose, onSave, colaboradores, onRefresh
   const [activeTab, setActiveTab] = useState<TabType>('dados');
   const [colaboradorSearch, setColaboradorSearch] = useState('');
   const [isColaboradorModalOpen, setIsColaboradorModalOpen] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const touch = (f: string) => setTouched(p => ({ ...p, [f]: true }));
+  const baseCls = "w-full h-14 px-5 rounded-2xl border transition-all text-sm font-medium placeholder:text-slate-300";
+  const fieldCls = (field: string, ok: boolean) =>
+    `${baseCls} ${touched[field] && !ok ? 'border-red-400 bg-red-50/30 focus:border-red-400 focus:ring-4 focus:ring-red-400/10' : 'border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10'}`;
+  const ferr = (field: string, ok: boolean, msg: string) =>
+    touched[field] && !ok
+      ? <p className="text-[10px] text-red-500 mt-1 ml-1">{msg}</p>
+      : null;
   const [formData, setFormData] = useState<Partial<Empresa>>(empresa || {
     razao: '',
     fantasia: '',
@@ -195,13 +208,15 @@ export function EmpresaForm({ empresa, onClose, onSave, colaboradores, onRefresh
                     <div className="space-y-2">
                       <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">CNPJ *</label>
                       <div className="space-y-1">
-                        <input 
-                          className="w-full h-14 px-5 rounded-2xl border border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all text-sm font-medium placeholder:text-slate-300"
+                        <input
+                          className={fieldCls('cnpj', !formData.cnpj || isValidCNPJ(formData.cnpj || ''))}
                           placeholder="00.000.000/0000-00"
                           value={formData.cnpj}
                           onChange={(e) => handleInputChange('cnpj', maskCNPJ(e.target.value))}
+                          onBlur={() => touch('cnpj')}
                           required
                         />
+                        {ferr('cnpj', !formData.cnpj || isValidCNPJ(formData.cnpj || ''), errorMessages.cnpj)}
                         <p className="text-[9px] text-slate-400 ml-1">14 dígitos — formato 00.000.000/0000-00</p>
                       </div>
                     </div>
@@ -240,7 +255,8 @@ export function EmpresaForm({ empresa, onClose, onSave, colaboradores, onRefresh
                         className="w-full h-14 px-5 rounded-2xl border border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all text-sm font-medium placeholder:text-slate-300"
                         placeholder="dd/mm/aaaa"
                         value={formData.dataContratacao}
-                        onChange={(e) => handleInputChange('dataContratacao', maskDate(e.target.value))}
+                        onChange={(e) => handleInputChange('dataContratacao', maskData(e.target.value))}
+                        onBlur={() => touch('dataContratacao')}
                       />
                     </div>
                     <div className="space-y-2">
@@ -292,6 +308,7 @@ export function EmpresaForm({ empresa, onClose, onSave, colaboradores, onRefresh
                             placeholder="00.000-000"
                             value={formData.cep}
                             onChange={(e) => handleInputChange('cep', maskCEP(e.target.value))}
+                            onBlur={() => touch('cep')}
                             required
                           />
                           <p className="text-[9px] text-slate-400 ml-1">8 dígitos</p>
@@ -393,7 +410,7 @@ export function EmpresaForm({ empresa, onClose, onSave, colaboradores, onRefresh
                             className="w-full h-14 px-5 pr-14 rounded-2xl border border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all text-sm font-medium placeholder:text-slate-300"
                             placeholder="(00) 0 0000-0000"
                             value={formData.tel1}
-                            onChange={(e) => handleInputChange('tel1', maskPhone(e.target.value))}
+                            onChange={(e) => handleInputChange('tel1', maskTelefoneCelular(e.target.value))} onBlur={() => touch('tel1')}
                           />
                           {formData.tel1 && (
                             <button
@@ -415,7 +432,7 @@ export function EmpresaForm({ empresa, onClose, onSave, colaboradores, onRefresh
                             className="w-full h-14 px-5 pr-14 rounded-2xl border border-slate-200 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all text-sm font-medium placeholder:text-slate-300"
                             placeholder="(00) 0 0000-0000"
                             value={formData.tel2}
-                            onChange={(e) => handleInputChange('tel2', maskPhone(e.target.value))}
+                            onChange={(e) => handleInputChange('tel2', maskTelefoneCelular(e.target.value))} onBlur={() => touch('tel2')}
                           />
                           {formData.tel2 && (
                             <button

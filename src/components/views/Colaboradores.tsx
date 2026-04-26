@@ -3,7 +3,8 @@ import {
   PlusCircle, Search, Edit, Trash2, Save, X,
   User, Phone, CreditCard, Calendar, Briefcase,
   Building2, FileText, HardHat, Landmark, FileDown,
-  FileSpreadsheet, Camera, MapPin, Loader2
+  FileSpreadsheet, Camera, MapPin, Loader2,
+  ChevronLeft, ChevronRight, Heart,
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { db } from '@/src/lib/firebase';
@@ -12,13 +13,22 @@ import {
   doc, serverTimestamp, query, orderBy
 } from 'firebase/firestore';
 import { DeleteConfirmModal } from '@/src/components/DeleteConfirmModal';
-import { maskCPF, maskPhone } from '@/src/lib/masks';
+import {
+  maskCPF, maskRG, maskTelefoneFixo, maskTelefoneCelular, maskCEP, maskPIS,
+  maskData, maskCTPSNumero, maskCTPSSerie, maskAgencia, maskConta,
+  isValidCPF, isValidTelefoneFixo, isValidTelefoneCelular, isValidCEP, isValidPIS, isValidData,
+  errorMessages,
+} from '@/src/utils/masks';
+import { FUNCOES_BASE, FuncaoBase, adaptarGenero } from '@/src/constants/funcoesBase';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 
-type Status = 'Ativo' | 'Inativo' | 'Férias' | 'Afastado';
-type Sexo   = 'Masculino' | 'Feminino' | 'Outros';
+type Status      = 'Ativo' | 'Inativo' | 'Férias' | 'Afastado';
+type Sexo        = 'Masculino' | 'Feminino' | 'Outros';
+type EstadoCivil = 'Solteiro' | 'Casado' | 'Amasiado' | 'Viúvo' | '';
+
+interface ObraItem { id: string; nome: string; codigo: string; cidade?: string; status: string; }
 
 interface Colaborador {
   id: string;
@@ -26,8 +36,7 @@ interface Colaborador {
   foto: string;
   nome: string;
   sexo: Sexo;
-  cpf: string;
-  rg: string;
+  estadoCivil: EstadoCivil;
   dataNascimento: string;
   telefoneFixo: string;
   telefoneCelular: string;
@@ -41,13 +50,21 @@ interface Colaborador {
   estado: string;
   // Profissional
   cargo: string;
+  nivel: string;
+  setor: string;
+  subsetor: string;
+  alocado: string;
   empresa: string;
   dataAdmissao: string;
+  dataDemissao: string;
   status: Status;
   obras: string;
   // Documentos
+  cpf: string;
+  rg: string;
   pis: string;
-  ctps: string;
+  ctpsNumero: string;
+  ctpsSerie: string;
   aso: string;
   asoVencimento: string;
   // Bancário
@@ -57,13 +74,6 @@ interface Colaborador {
   createdAt?: any;
 }
 
-const MOCK: Colaborador[] = [
-  { id:'1',  codigo:'0001', foto:'', nome:'Carlos Eduardo Lima',   sexo:'Masculino', cpf:'123.456.789-00', rg:'12.345.678-9', dataNascimento:'1985-05-15', telefoneFixo:'(44) 3333-1111', telefoneCelular:'(44) 9 9999-1111', cep:'87010-000', logradouro:'Av. Colombo', numero:'5790', complemento:'', bairro:'Zona 01', cidade:'Maringá', estado:'PR', cargo:'Engenheiro Civil',       empresa:'Evolution Empreendimentos', dataAdmissao:'2020-03-01', status:'Ativo',    pis:'123.45678.90-1', ctps:'12345/001', aso:'ASO-2025-01', asoVencimento:'2026-03-01', banco:'Banco do Brasil', agencia:'1234-5', conta:'00012345-6', obras:'Res. Solar, Ed. Horizonte' },
-  { id:'2',  codigo:'0002', foto:'', nome:'Ana Paula Souza',        sexo:'Feminino',  cpf:'234.567.890-11', rg:'23.456.789-0', dataNascimento:'1990-08-22', telefoneFixo:'',              telefoneCelular:'(44) 9 8888-2222', cep:'87020-000', logradouro:'Rua Pioneiro',  numero:'123',  complemento:'Ap 12', bairro:'Centro',   cidade:'Maringá', estado:'PR', cargo:'Arquiteta',              empresa:'Evolution Empreendimentos', dataAdmissao:'2021-06-15', status:'Ativo',    pis:'234.56789.01-2', ctps:'23456/001', aso:'ASO-2025-02', asoVencimento:'2026-06-15', banco:'Itaú',            agencia:'5678-9', conta:'00023456-7', obras:'Cond. Premium' },
-  { id:'3',  codigo:'0003', foto:'', nome:'Roberto Ferreira',       sexo:'Masculino', cpf:'345.678.901-22', rg:'34.567.890-1', dataNascimento:'1978-11-30', telefoneFixo:'(44) 3222-3333', telefoneCelular:'(44) 9 7777-3333', cep:'87030-000', logradouro:'Rua das Flores', numero:'456',  complemento:'', bairro:'Jardim',   cidade:'Maringá', estado:'PR', cargo:'Mestre de Obras',        empresa:'Evolution Empreendimentos', dataAdmissao:'2019-01-10', status:'Ativo',    pis:'345.67890.12-3', ctps:'34567/001', aso:'ASO-2025-03', asoVencimento:'2026-01-10', banco:'Caixa',           agencia:'0001-1', conta:'00034567-8', obras:'Galpão Industrial' },
-  { id:'4',  codigo:'0004', foto:'', nome:'Juliana Costa',          sexo:'Feminino',  cpf:'456.789.012-33', rg:'45.678.901-2', dataNascimento:'1993-03-18', telefoneFixo:'',              telefoneCelular:'(44) 9 6666-4444', cep:'87040-000', logradouro:'Av. Brasil',    numero:'789',  complemento:'', bairro:'Vila Nova','cidade':'Maringá', estado:'PR', cargo:'Técnica de Segurança',   empresa:'Evolution Empreendimentos', dataAdmissao:'2022-02-01', status:'Férias',   pis:'456.78901.23-4', ctps:'45678/001', aso:'ASO-2025-04', asoVencimento:'2026-02-01', banco:'Bradesco',        agencia:'2345-6', conta:'00045678-9', obras:'Todas as obras' },
-  { id:'5',  codigo:'0005', foto:'', nome:'Marcos Oliveira',        sexo:'Masculino', cpf:'567.890.123-44', rg:'56.789.012-3', dataNascimento:'1982-07-04', telefoneFixo:'(44) 3111-5555', telefoneCelular:'(44) 9 5555-5555', cep:'87050-000', logradouro:'Rua XV',        numero:'100',  complemento:'', bairro:'Centro',   cidade:'Maringá', estado:'PR', cargo:'Pedreiro',               empresa:'Evolution Empreendimentos', dataAdmissao:'2020-09-15', status:'Ativo',    pis:'567.89012.34-5', ctps:'56789/001', aso:'ASO-2025-05', asoVencimento:'2026-09-15', banco:'Banco do Brasil', agencia:'3456-7', conta:'00056789-0', obras:'Res. Solar' },
-];
 
 const STATUS_STYLE: Record<Status, string> = {
   'Ativo':    'bg-green-50  text-green-700  border-green-200',
@@ -82,20 +92,16 @@ type Tab = 'Pessoal' | 'Profissional' | 'Documentos' | 'Bancário';
 const TABS: Tab[] = ['Pessoal', 'Profissional', 'Documentos', 'Bancário'];
 
 const EMPTY_FORM: Omit<Colaborador, 'id' | 'createdAt'> = {
-  codigo:'', foto:'', nome:'', sexo:'Masculino', cpf:'', rg:'',
+  codigo:'', foto:'', nome:'', sexo:'Masculino', estadoCivil:'',
   dataNascimento:'', telefoneFixo:'', telefoneCelular:'',
   cep:'', logradouro:'', numero:'', complemento:'', bairro:'', cidade:'', estado:'',
-  cargo:'', empresa:'Evolution Empreendimentos', dataAdmissao:'', status:'Ativo', obras:'',
-  pis:'', ctps:'', aso:'', asoVencimento:'',
+  cargo:'', nivel:'', setor:'', subsetor:'', alocado:'',
+  empresa:'Evolution Empreendimentos', dataAdmissao:'', dataDemissao:'', status:'Ativo', obras:'',
+  cpf:'', rg:'', pis:'', ctpsNumero:'', ctpsSerie:'', aso:'', asoVencimento:'',
   banco:'', agencia:'', conta:'',
 };
 
 // ─── helpers ────────────────────────────────────────────────────────────────
-
-const maskCEP = (v: string) => {
-  const d = v.replace(/\D/g, '').slice(0, 8);
-  return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
-};
 
 const resizeImage = (file: File): Promise<string> =>
   new Promise(resolve => {
@@ -121,7 +127,7 @@ const resizeImage = (file: File): Promise<string> =>
 // ─── component ──────────────────────────────────────────────────────────────
 
 export function ColaboradoresView() {
-  const [colaboradores, setColaboradores] = useState<Colaborador[]>(MOCK);
+  const [colaboradores, setColaboradores] = useState<Colaborador[]>([]);
   const [search,        setSearch]        = useState('');
   const [filterStatus,  setFilterStatus]  = useState<Status | 'Todos'>('Todos');
   const [showModal,     setShowModal]     = useState(false);
@@ -132,18 +138,110 @@ export function ColaboradoresView() {
   const [deleteId,      setDeleteId]      = useState<string | null>(null);
   const [cepLoading,    setCepLoading]    = useState(false);
   const [cepError,      setCepError]      = useState('');
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [touched,       setTouched]       = useState<Record<string, boolean>>({});
+  const touch = (f: string) => setTouched(p => ({ ...p, [f]: true }));
+  const ic = (field: string, ok: boolean) => cn(inp, touched[field] && !ok && 'border-red-400 bg-red-50/30');
+  const ferr = (field: string, ok: boolean, msg: string) =>
+    touched[field] && !ok
+      ? <p className="text-xs text-red-500 mt-1">{msg}</p>
+      : null;
+  const [funcaoSearch,       setFuncaoSearch]       = useState('');
+  const [showFuncaoDD,       setShowFuncaoDD]       = useState(false);
+  const [funcoes,            setFuncoes]            = useState<FuncaoBase[]>(FUNCOES_BASE);
+  const [selectedFuncaoBase, setSelectedFuncaoBase] = useState<FuncaoBase | null>(null);
+  const [empresaSearch,      setEmpresaSearch]      = useState('');
+  const [showEmpresaDD,      setShowEmpresaDD]      = useState(false);
+  const [empresasList,       setEmpresasList]       = useState<string[]>(['Evolution Empreendimentos']);
+  const [obrasList,          setObrasList]          = useState<ObraItem[]>([]);
+  const [obraSearch,         setObraSearch]         = useState('');
+  const [showObraDD,         setShowObraDD]         = useState(false);
+  const fileRef    = useRef<HTMLInputElement>(null);
+  const funcaoRef  = useRef<HTMLDivElement>(null);
+  const empresaRef = useRef<HTMLDivElement>(null);
+  const obraRef    = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const load = async () => {
-      try {
-        const q = query(collection(db, 'colaboradores'), orderBy('createdAt', 'desc'));
-        const snap = await getDocs(q);
-        if (!snap.empty) setColaboradores(snap.docs.map(d => ({ id: d.id, ...d.data() } as Colaborador)));
-      } catch { /* mantém mock */ }
+      const q = query(collection(db, 'colaboradores'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      setColaboradores(snap.docs.map(d => ({ id: d.id, ...d.data() } as Colaborador)));
     };
     load();
   }, []);
+
+  // Busca empresas e funções do Firestore quando o modal abre
+  useEffect(() => {
+    if (!showModal) return;
+    const fetchData = async () => {
+      try {
+        const snap = await getDocs(collection(db, 'empresas'));
+        const names = snap.docs
+          .map(d => { const data = d.data() as any; return data.fantasia || data.razao || ''; })
+          .filter(Boolean);
+        if (names.length > 0) setEmpresasList(names);
+      } catch { /* mantém padrão */ }
+      try {
+        const snap = await getDocs(collection(db, 'funcoes'));
+        if (!snap.empty) {
+          const list = snap.docs.map(d => d.data() as FuncaoBase);
+          setFuncoes(list);
+        }
+      } catch { /* mantém FUNCOES_BASE */ }
+      try {
+        const snap = await getDocs(collection(db, 'obras'));
+        if (!snap.empty) {
+          const list = snap.docs.map(d => ({ id: d.id, ...d.data() } as ObraItem));
+          setObrasList(list);
+        }
+      } catch { /* sem obras */ }
+    };
+    fetchData();
+  }, [showModal]);
+
+  // Close dropdowns on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (funcaoRef.current  && !funcaoRef.current.contains(e.target as Node))  setShowFuncaoDD(false);
+      if (empresaRef.current && !empresaRef.current.contains(e.target as Node)) setShowEmpresaDD(false);
+      if (obraRef.current    && !obraRef.current.contains(e.target as Node))    setShowObraDD(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const getNomeFuncao = (f: FuncaoBase, sexo: string): string =>
+    sexo === 'Feminino'
+      ? (f.funcaoFeminino || adaptarGenero(f.funcao, sexo))
+      : f.funcao;
+
+  const funcoesFiltradas = funcaoSearch.length >= 2
+    ? funcoes.filter(f =>
+        getNomeFuncao(f, form.sexo).toLowerCase().includes(funcaoSearch.toLowerCase()))
+    : [];
+
+  const empresasFiltradas = empresaSearch.length >= 1
+    ? empresasList.filter(e => e.toLowerCase().includes(empresaSearch.toLowerCase()))
+    : empresasList;
+
+  const obrasFiltradas = obraSearch.length >= 2
+    ? obrasList.filter(o =>
+        o.nome.toLowerCase().includes(obraSearch.toLowerCase()) ||
+        o.codigo.toLowerCase().includes(obraSearch.toLowerCase()))
+    : [];
+
+  const selecionarFuncao = (f: FuncaoBase) => {
+    const nome = getNomeFuncao(f, form.sexo);
+    setForm(p => ({ ...p, cargo: nome, nivel: f.nivel, setor: f.setor, subsetor: f.subsetor, alocado: f.alocado }));
+    setFuncaoSearch(nome);
+    setSelectedFuncaoBase(f);
+    setShowFuncaoDD(false);
+  };
+
+  const selecionarEmpresa = (nome: string) => {
+    setForm(p => ({ ...p, empresa: nome }));
+    setEmpresaSearch(nome);
+    setShowEmpresaDD(false);
+  };
 
   const generateCodigo = () => {
     const max = colaboradores.reduce((m, c) => Math.max(m, parseInt(c.codigo || '0', 10)), 0);
@@ -153,23 +251,39 @@ export function ColaboradoresView() {
   const openNew = () => {
     setEditing(null);
     setForm({ ...EMPTY_FORM, codigo: generateCodigo() });
+    setFuncaoSearch('');
+    setEmpresaSearch('Evolution Empreendimentos');
+    setObraSearch('');
+    setSelectedFuncaoBase(null);
+    setTouched({});
     setTab('Pessoal'); setCepError(''); setShowModal(true);
   };
 
   const openEdit = (c: Colaborador) => {
     setEditing(c);
     setForm({
-      codigo: c.codigo, foto: c.foto||'', nome: c.nome, sexo: c.sexo||'Masculino',
-      cpf: c.cpf, rg: c.rg||'', dataNascimento: c.dataNascimento,
+      codigo: c.codigo, foto: c.foto||'', nome: c.nome, sexo: c.sexo||'Masculino', estadoCivil: c.estadoCivil||'',
+      dataNascimento: c.dataNascimento,
       telefoneFixo: c.telefoneFixo||'', telefoneCelular: c.telefoneCelular||'',
       cep: c.cep||'', logradouro: c.logradouro||'', numero: c.numero||'',
       complemento: c.complemento||'', bairro: c.bairro||'',
       cidade: c.cidade||'', estado: c.estado||'',
-      cargo: c.cargo, empresa: c.empresa, dataAdmissao: c.dataAdmissao,
+      cargo: c.cargo, nivel: c.nivel||'', setor: c.setor||'', subsetor: c.subsetor||'', alocado: c.alocado||'',
+      empresa: c.empresa, dataAdmissao: c.dataAdmissao, dataDemissao: c.dataDemissao||'',
       status: c.status, obras: c.obras,
-      pis: c.pis, ctps: c.ctps, aso: c.aso, asoVencimento: c.asoVencimento||'',
+      cpf: c.cpf||'', rg: c.rg||'', pis: c.pis||'', ctpsNumero: c.ctpsNumero||'', ctpsSerie: c.ctpsSerie||'', aso: c.aso||'', asoVencimento: c.asoVencimento||'',
       banco: c.banco||'', agencia: c.agencia||'', conta: c.conta||'',
     });
+    setFuncaoSearch(c.cargo);
+    setEmpresaSearch(c.empresa);
+    setObraSearch('');
+    const matched = FUNCOES_BASE.find(f =>
+      f.funcao === c.cargo ||
+      (f.funcaoFeminino && f.funcaoFeminino === c.cargo) ||
+      adaptarGenero(f.funcao, 'Feminino') === c.cargo
+    );
+    setSelectedFuncaoBase(matched || null);
+    setTouched({});
     setTab('Pessoal'); setCepError(''); setShowModal(true);
   };
 
@@ -186,8 +300,8 @@ export function ColaboradoresView() {
     const masked = maskCEP(raw);
     sf('cep', masked);
     setCepError('');
+    if (!isValidCEP(masked)) return;
     const digits = masked.replace(/\D/g, '');
-    if (digits.length !== 8) return;
     setCepLoading(true);
     try {
       const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`);
@@ -215,7 +329,8 @@ export function ColaboradoresView() {
         const ref = await addDoc(collection(db, 'colaboradores'), { ...form, createdAt: serverTimestamp() });
         setColaboradores(p => [{ id: ref.id, ...form }, ...p]);
       }
-    } catch {
+    } catch (err) {
+      console.log('[ColaboradorForm] Erro ao salvar no Firestore:', err);
       if (editing) {
         setColaboradores(p => p.map(c => c.id === editing.id ? { ...c, ...form } : c));
       } else {
@@ -255,7 +370,7 @@ export function ColaboradoresView() {
       'CEP': c.cep, 'Logradouro': c.logradouro, 'Nº': c.numero, 'Bairro': c.bairro,
       'Cidade': c.cidade, 'UF': c.estado,
       'Cargo': c.cargo, 'Empresa': c.empresa, 'Admissão': c.dataAdmissao, 'Status': c.status,
-      'PIS': c.pis, 'CTPS': c.ctps, 'ASO': c.aso, 'ASO Venc.': c.asoVencimento,
+      'PIS': c.pis, 'CTPS Nº': c.ctpsNumero, 'CTPS Série': c.ctpsSerie, 'ASO': c.aso, 'ASO Venc.': c.asoVencimento,
       'Banco': c.banco, 'Agência': c.agencia, 'Conta': c.conta,
     }));
     const ws = XLSX.utils.json_to_sheet(rows);
@@ -433,7 +548,7 @@ export function ColaboradoresView() {
                       </div>
                     </div>
 
-                    {/* Nome + Sexo */}
+                    {/* Nome + Sexo + Estado Civil */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="sm:col-span-2">
                         <label className={lbl}><User size={11} className="inline mr-1" />Nome Completo *</label>
@@ -449,15 +564,17 @@ export function ColaboradoresView() {
                       </div>
                     </div>
 
-                    {/* CPF + RG + Nascimento */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {/* Estado Civil + Nascimento */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className={lbl}><CreditCard size={11} className="inline mr-1" />CPF *</label>
-                        <input required value={form.cpf} onChange={e => sf('cpf', maskCPF(e.target.value))} className={inp} placeholder="000.000.000-00" maxLength={14} />
-                      </div>
-                      <div>
-                        <label className={lbl}><CreditCard size={11} className="inline mr-1" />RG / Identidade</label>
-                        <input value={form.rg} onChange={e => sf('rg', e.target.value)} className={inp} placeholder="00.000.000-0" />
+                        <label className={lbl}><Heart size={11} className="inline mr-1" />Estado Civil</label>
+                        <select value={form.estadoCivil} onChange={e => sf('estadoCivil', e.target.value as EstadoCivil)} className={inp}>
+                          <option value="">Selecione...</option>
+                          <option value="Solteiro">Solteiro(a)</option>
+                          <option value="Casado">Casado(a)</option>
+                          <option value="Amasiado">Amasiado(a)</option>
+                          <option value="Viúvo">Viúvo(a)</option>
+                        </select>
                       </div>
                       <div>
                         <label className={lbl}><Calendar size={11} className="inline mr-1" />Data de Nascimento</label>
@@ -469,11 +586,13 @@ export function ColaboradoresView() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className={lbl}><Phone size={11} className="inline mr-1" />Telefone Celular *</label>
-                        <input required value={form.telefoneCelular} onChange={e => sf('telefoneCelular', maskPhone(e.target.value))} className={inp} placeholder="(00) 9 0000-0000" maxLength={16} />
+                        <input required value={form.telefoneCelular} onChange={e => sf('telefoneCelular', maskTelefoneCelular(e.target.value))} onBlur={() => touch('telefoneCelular')} className={ic('telefoneCelular', !form.telefoneCelular || isValidTelefoneCelular(form.telefoneCelular))} placeholder="(00) 00000-0000" maxLength={16} />
+                        {ferr('telefoneCelular', !form.telefoneCelular || isValidTelefoneCelular(form.telefoneCelular), errorMessages.telefoneCelular)}
                       </div>
                       <div>
                         <label className={lbl}><Phone size={11} className="inline mr-1" />Telefone Fixo</label>
-                        <input value={form.telefoneFixo} onChange={e => sf('telefoneFixo', e.target.value)} className={inp} placeholder="(00) 0000-0000" maxLength={14} />
+                        <input value={form.telefoneFixo} onChange={e => sf('telefoneFixo', maskTelefoneFixo(e.target.value))} onBlur={() => touch('telefoneFixo')} className={ic('telefoneFixo', !form.telefoneFixo || isValidTelefoneFixo(form.telefoneFixo))} placeholder="(00) 0000-0000" maxLength={14} />
+                        {ferr('telefoneFixo', !form.telefoneFixo || isValidTelefoneFixo(form.telefoneFixo), errorMessages.telefoneFixo)}
                       </div>
                     </div>
 
@@ -489,10 +608,12 @@ export function ColaboradoresView() {
                         <div>
                           <label className={lbl}>CEP</label>
                           <div className="relative">
-                            <input value={form.cep} onChange={e => handleCEP(e.target.value)} className={cn(inp, cepError && 'border-red-300')} placeholder="00000-000" maxLength={9} />
+                            <input value={form.cep} onChange={e => handleCEP(e.target.value)} onBlur={() => touch('cep')} className={ic('cep', !form.cep || isValidCEP(form.cep))} placeholder="00.000-000" maxLength={10} />
                             {cepLoading && <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-500 animate-spin" />}
                           </div>
-                          {cepError && <p className="text-[11px] text-red-500 mt-1">{cepError}</p>}
+                          {cepError
+                            ? <p className="text-xs text-red-500 mt-1">{cepError}</p>
+                            : ferr('cep', !form.cep || isValidCEP(form.cep), errorMessages.cep)}
                         </div>
                         {/* Logradouro */}
                         <div className="sm:col-span-2">
@@ -531,53 +652,247 @@ export function ColaboradoresView() {
 
                 {/* ─── ABA PROFISSIONAL ─── */}
                 {tab === 'Profissional' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className={lbl}><Briefcase size={11} className="inline mr-1" />Cargo *</label>
-                      <input required value={form.cargo} onChange={e => sf('cargo', e.target.value)} className={inp} placeholder="Ex: Engenheiro Civil" />
+                  <div className="space-y-5">
+
+                    {/* Cargo / Função — buscador */}
+                    <div ref={funcaoRef}>
+                      <label className={lbl}><Briefcase size={11} className="inline mr-1" />Cargo / Função *</label>
+                      <div className="relative">
+                        <input
+                          required
+                          value={funcaoSearch}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setFuncaoSearch(v);
+                            sf('cargo', v);
+                            setShowFuncaoDD(true);
+                            if (!v) {
+                              setSelectedFuncaoBase(null);
+                              setForm(p => ({ ...p, nivel: '', setor: '', subsetor: '', alocado: '' }));
+                            }
+                          }}
+                          onFocus={() => funcaoSearch.length >= 2 && setShowFuncaoDD(true)}
+                          className={inp}
+                          placeholder="Digite para buscar função..."
+                        />
+                        {showFuncaoDD && funcoesFiltradas.length > 0 && (
+                          <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 z-50 max-h-52 overflow-y-auto">
+                            {funcoesFiltradas.map((f, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onMouseDown={() => selecionarFuncao(f)}
+                                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition-colors border-b border-slate-100 last:border-0"
+                              >
+                                <div className="text-sm font-semibold text-slate-700">
+                                  {getNomeFuncao(f, form.sexo)}
+                                </div>
+                                <div className="flex items-center gap-1.5 mt-0.5">
+                                  <span className="text-[10px] font-bold bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full">{f.nivel}</span>
+                                  <span className="text-xs text-slate-400">{f.setor}</span>
+                                  {f.subsetor && (
+                                    <><span className="text-slate-300">·</span><span className="text-xs text-slate-400">{f.subsetor}</span></>
+                                  )}
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      {funcaoSearch.length < 2 && (
+                        <p className="text-xs text-slate-400 mt-1">Digite ao menos 2 caracteres para buscar</p>
+                      )}
                     </div>
-                    <div>
+
+                    {/* Card readonly — Nível / Alocado / Setor / Subsetor */}
+                    {(selectedFuncaoBase || form.nivel || form.setor) && (
+                      <div className="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                        <p className="text-[10px] font-bold text-blue-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                          <Briefcase size={10} /> Dados da função — preenchimento automático
+                        </p>
+                        <div className="grid grid-cols-2 gap-3">
+                          {[
+                            { label: 'Nível',    value: form.nivel    },
+                            { label: 'Alocado',  value: form.alocado  },
+                            { label: 'Setor',    value: form.setor    },
+                            { label: 'Subsetor', value: form.subsetor },
+                          ].map(({ label, value }) => (
+                            <div key={label}>
+                              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">{label}</label>
+                              <div className="text-sm font-semibold text-slate-700 bg-white rounded-lg px-3 py-2 border border-blue-100 min-h-[36px] flex items-center">
+                                {value || <span className="text-slate-300 font-normal text-xs">—</span>}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Empresa — buscador */}
+                    <div ref={empresaRef}>
                       <label className={lbl}><Building2 size={11} className="inline mr-1" />Empresa *</label>
-                      <input required value={form.empresa} onChange={e => sf('empresa', e.target.value)} className={inp} />
+                      <div className="relative">
+                        <input
+                          required
+                          value={empresaSearch}
+                          onChange={(e) => { setEmpresaSearch(e.target.value); sf('empresa', e.target.value); setShowEmpresaDD(true); }}
+                          onFocus={() => setShowEmpresaDD(true)}
+                          className={inp}
+                          placeholder="Buscar empresa..."
+                        />
+                        {showEmpresaDD && empresasFiltradas.length > 0 && (
+                          <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 z-50 max-h-48 overflow-y-auto">
+                            {empresasFiltradas.map((nome, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onMouseDown={() => selecionarEmpresa(nome)}
+                                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition-colors border-b border-slate-100 last:border-0 flex items-center gap-2"
+                              >
+                                <Building2 size={13} className="text-blue-400 shrink-0" />
+                                <span className="text-sm font-semibold text-slate-700">{nome}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <label className={lbl}><Calendar size={11} className="inline mr-1" />Data de Admissão</label>
-                      <input type="date" value={form.dataAdmissao} onChange={e => sf('dataAdmissao', e.target.value)} className={inp} />
+
+                    {/* Admissão + Demissão + Status */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className={lbl}><Calendar size={11} className="inline mr-1" />Data de Admissão</label>
+                        <input type="date" value={form.dataAdmissao} onChange={e => sf('dataAdmissao', e.target.value)} className={inp} />
+                      </div>
+                      <div>
+                        <label className={lbl}><Calendar size={11} className="inline mr-1" />Data de Demissão</label>
+                        <input
+                          type="date"
+                          value={form.dataDemissao}
+                          onChange={e => {
+                            const v = e.target.value;
+                            setForm(p => ({
+                              ...p,
+                              dataDemissao: v,
+                              status: v ? 'Inativo' : 'Ativo',
+                            }));
+                          }}
+                          className={inp}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className={lbl}>Status *</label>
+                        <select value={form.status} onChange={e => sf('status', e.target.value as Status)} className={inp}>
+                          <option value="Ativo">Ativo</option>
+                          <option value="Inativo">Inativo</option>
+                          <option value="Férias">Férias</option>
+                          <option value="Afastado">Afastado</option>
+                        </select>
+                      </div>
                     </div>
-                    <div>
-                      <label className={lbl}>Status *</label>
-                      <select value={form.status} onChange={e => sf('status', e.target.value as Status)} className={inp}>
-                        <option value="Ativo">Ativo</option>
-                        <option value="Inativo">Inativo</option>
-                        <option value="Férias">Férias</option>
-                        <option value="Afastado">Afastado</option>
-                      </select>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className={lbl}><HardHat size={11} className="inline mr-1" />Vínculo com Obras</label>
-                      <input value={form.obras} onChange={e => sf('obras', e.target.value)} className={inp} placeholder="Ex: Res. Solar, Ed. Horizonte" />
+                    {/* Vínculo com Obra — buscador single-select */}
+                    <div ref={obraRef}>
+                      <label className={lbl}><HardHat size={11} className="inline mr-1" />Vínculo com Obra</label>
+                      {form.obras ? (
+                        <div className="flex items-center gap-2 h-10 px-3 bg-blue-50 border border-blue-200 rounded-xl">
+                          <HardHat size={12} className="text-blue-500 shrink-0" />
+                          <span className="text-sm font-semibold text-blue-700 flex-1 truncate">{form.obras}</span>
+                          <button
+                            type="button"
+                            onClick={() => sf('obras', '')}
+                            className="text-blue-400 hover:text-red-500 transition-colors shrink-0 p-0.5 rounded"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="relative">
+                          <input
+                            value={obraSearch}
+                            onChange={e => { setObraSearch(e.target.value); setShowObraDD(true); }}
+                            onFocus={() => obraSearch.length >= 2 && setShowObraDD(true)}
+                            className={inp}
+                            placeholder="Digite para buscar obra..."
+                          />
+                          {showObraDD && obrasFiltradas.length > 0 && (
+                            <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 z-50 max-h-52 overflow-y-auto">
+                              {obrasFiltradas.map(o => (
+                                <button
+                                  key={o.id}
+                                  type="button"
+                                  onMouseDown={() => { sf('obras', o.nome); setObraSearch(''); setShowObraDD(false); }}
+                                  className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition-colors border-b border-slate-100 last:border-0"
+                                >
+                                  <div className="text-sm font-semibold text-slate-700">{o.nome}</div>
+                                  <div className="flex items-center gap-1.5 mt-0.5">
+                                    <span className="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full">#{o.codigo}</span>
+                                    {o.cidade && <span className="text-xs text-slate-400">{o.cidade}</span>}
+                                    <span className={cn(
+                                      'text-[10px] font-bold px-1.5 py-0.5 rounded-full',
+                                      o.status === 'Em Execução' ? 'bg-green-100 text-green-600' :
+                                      o.status === 'Planejada'   ? 'bg-blue-100 text-blue-600'   :
+                                      o.status === 'Concluída'   ? 'bg-slate-100 text-slate-500'  :
+                                                                    'bg-red-100 text-red-500'
+                                    )}>{o.status}</span>
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          {obraSearch.length < 2 && (
+                            <p className="text-xs text-slate-400 mt-1">Digite ao menos 2 caracteres para buscar</p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
 
                 {/* ─── ABA DOCUMENTOS ─── */}
                 {tab === 'Documentos' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className={lbl}><FileText size={11} className="inline mr-1" />PIS/PASEP</label>
-                      <input value={form.pis} onChange={e => sf('pis', e.target.value)} className={inp} placeholder="000.00000.00-0" />
+                  <div className="space-y-4">
+                    {/* CPF + RG */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className={lbl}><CreditCard size={11} className="inline mr-1" />CPF *</label>
+                        <input required value={form.cpf} onChange={e => sf('cpf', maskCPF(e.target.value))} onBlur={() => touch('cpf')} className={ic('cpf', !form.cpf || isValidCPF(form.cpf))} placeholder="000.000.000-00" maxLength={14} />
+                        {ferr('cpf', !form.cpf || isValidCPF(form.cpf), errorMessages.cpf)}
+                      </div>
+                      <div>
+                        <label className={lbl}><CreditCard size={11} className="inline mr-1" />Identidade / RG</label>
+                        <input value={form.rg} onChange={e => sf('rg', maskRG(e.target.value))} className={inp} placeholder="00.000.000-0" />
+                      </div>
                     </div>
+
+                    {/* PIS */}
                     <div>
-                      <label className={lbl}><FileText size={11} className="inline mr-1" />CTPS (Nº / Série)</label>
-                      <input value={form.ctps} onChange={e => sf('ctps', e.target.value)} className={inp} placeholder="Ex: 12345/001" />
+                      <label className={lbl}><FileText size={11} className="inline mr-1" />PIS / PASEP</label>
+                      <input value={form.pis} onChange={e => sf('pis', maskPIS(e.target.value))} onBlur={() => touch('pis')} className={ic('pis', !form.pis || isValidPIS(form.pis))} placeholder="000.00000.00-0" maxLength={14} />
+                      {ferr('pis', !form.pis || isValidPIS(form.pis), errorMessages.pis)}
                     </div>
-                    <div>
-                      <label className={lbl}><FileText size={11} className="inline mr-1" />ASO (Nº / Referência)</label>
-                      <input value={form.aso} onChange={e => sf('aso', e.target.value)} className={inp} placeholder="Ex: ASO-2025-01" />
+
+                    {/* CTPS */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className={lbl}><FileText size={11} className="inline mr-1" />CTPS — Número</label>
+                        <input value={form.ctpsNumero} onChange={e => sf('ctpsNumero', maskCTPSNumero(e.target.value))} className={inp} placeholder="1234567" maxLength={7} />
+                      </div>
+                      <div>
+                        <label className={lbl}><FileText size={11} className="inline mr-1" />CTPS — Série</label>
+                        <input value={form.ctpsSerie} onChange={e => sf('ctpsSerie', maskCTPSSerie(e.target.value))} className={inp} placeholder="0001" maxLength={4} />
+                      </div>
                     </div>
-                    <div>
-                      <label className={lbl}><Calendar size={11} className="inline mr-1" />ASO — Vencimento</label>
-                      <input type="date" value={form.asoVencimento} onChange={e => sf('asoVencimento', e.target.value)} className={inp} />
+
+                    {/* ASO */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className={lbl}><FileText size={11} className="inline mr-1" />ASO — Nº / Referência</label>
+                        <input value={form.aso} onChange={e => sf('aso', e.target.value)} className={inp} placeholder="Ex: ASO-2025-01" />
+                      </div>
+                      <div>
+                        <label className={lbl}><Calendar size={11} className="inline mr-1" />ASO — Validade</label>
+                        <input type="date" value={form.asoVencimento} onChange={e => sf('asoVencimento', e.target.value)} className={inp} />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -591,24 +906,43 @@ export function ColaboradoresView() {
                     </div>
                     <div>
                       <label className={lbl}>Agência</label>
-                      <input value={form.agencia} onChange={e => sf('agencia', e.target.value)} className={inp} placeholder="Ex: 1234-5" />
+                      <input value={form.agencia} onChange={e => sf('agencia', maskAgencia(e.target.value))} className={inp} placeholder="1234" maxLength={4} />
                     </div>
                     <div>
                       <label className={lbl}>Conta Corrente</label>
-                      <input value={form.conta} onChange={e => sf('conta', e.target.value)} className={inp} placeholder="Ex: 00012345-6" />
+                      <input value={form.conta} onChange={e => sf('conta', maskConta(e.target.value))} className={inp} placeholder="Ex: 000123456-7" maxLength={12} />
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 shrink-0 bg-slate-50/50 rounded-b-2xl">
-                <div className="flex gap-1">
-                  {TABS.map(t => (
-                    <button key={t} type="button" onClick={() => setTab(t)}
-                      className={cn('w-2 h-2 rounded-full transition-colors', tab === t ? 'bg-blue-600' : 'bg-slate-300')}
-                      aria-label={t} />
-                  ))}
+              <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 shrink-0 bg-slate-50/50 rounded-b-2xl gap-3">
+                {/* Navegação Anterior / Próximo */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTab(TABS[TABS.indexOf(tab) - 1])}
+                    disabled={TABS.indexOf(tab) === 0}
+                    className="flex items-center gap-1.5 px-3 h-9 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                  >
+                    <ChevronLeft size={14} /> Anterior
+                  </button>
+                  <div className="flex gap-1">
+                    {TABS.map(t => (
+                      <button key={t} type="button" onClick={() => setTab(t)}
+                        className={cn('w-2 h-2 rounded-full transition-colors', tab === t ? 'bg-blue-600' : 'bg-slate-300')}
+                        aria-label={t} />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTab(TABS[TABS.indexOf(tab) + 1])}
+                    disabled={TABS.indexOf(tab) === TABS.length - 1}
+                    className="flex items-center gap-1.5 px-3 h-9 rounded-xl border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                  >
+                    Próximo <ChevronRight size={14} />
+                  </button>
                 </div>
                 <div className="flex gap-3">
                   <button type="button" onClick={() => setShowModal(false)} className="btn-cancel">Cancelar</button>

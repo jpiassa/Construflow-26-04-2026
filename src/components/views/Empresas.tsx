@@ -6,16 +6,21 @@ import { EmpresaForm } from './EmpresaForm';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { maskCNPJ } from '@/src/lib/masks';
 
-const COLABORADORES_MOCK: Colaborador[] = [
-  { id: '1', codigo: '123456', nome: 'Carlos Lima', cargo: 'Engenheiro Civil', status: 'Ativo', empresa: 'Evolution Empreendimentos', createdAt: '' },
-  { id: '2', codigo: '', nome: 'Ricardo Melo', cargo: 'Encarregado de Obras', status: 'Ativo', empresa: 'Construtora Alfa Ltda', createdAt: '' },
-  { id: '3', codigo: '654321', nome: 'Ana Souza', cargo: 'Engenheira Civil', status: 'Ativo', empresa: 'Evolution Empreendimentos', createdAt: '' },
-  { id: '4', codigo: '999888', nome: 'Patrícia Rocha', cargo: 'Arquiteta', status: 'Ativo', empresa: 'Evolution Empreendimentos', createdAt: '' },
-];
+const COLABORADORES_MOCK: Colaborador[] = [];
 
 const EMPRESAS_MOCK: Empresa[] = [
-  { id: '1', razao: 'Evolution Empreendimentos Imobiliários', fantasia: 'Evolution Empreendimentos', cnpj: '00.000.000/0001-00', ramo: 'Construção Civil', responsavel: 'Juliano Piassa', ativo: true, score: 9.5, colaboradores: ['Carlos Lima', 'Ana Souza'], createdAt: new Date().toISOString() },
-  { id: '2', razao: 'Construtora Alfa Ltda', fantasia: 'Alfa Construções', cnpj: '11.111.111/0001-11', ramo: 'Construção Civil', responsavel: 'Ricardo Melo', ativo: true, score: 8.0, colaboradores: ['Felipe Torres'], createdAt: new Date().toISOString() },
+  {
+    id: '1',
+    razao: 'Juliano Piassa',
+    fantasia: 'Juliano Piassa',
+    cnpj: '',
+    ramo: '',
+    responsavel: 'Juliano Piassa',
+    ativo: true,
+    score: 0,
+    colaboradores: [],
+    createdAt: new Date().toISOString(),
+  },
 ];
 
 export function EmpresasView() {

@@ -7,7 +7,21 @@
       "Bash(sed -i 's/#e8a020/#2563EB/g; s/#c06010/#1e40af/g; s/#f59e0b/#1d4ed8/g' \"C:/Users/shijo/OneDrive/Área de Trabalho/Aplicativos Evolution - 04-01-2026/construflow---09-04-2026/src/components/views/Indicadores.tsx\")",
       "Bash(sed -i 's/#f59e0b/#1d4ed8/g' \"C:/Users/shijo/OneDrive/Área de Trabalho/Aplicativos Evolution - 04-01-2026/construflow---09-04-2026/src/components/views/Kanban.tsx\")",
       "Bash(npx tsc *)",
-      "Skill(update-config)"
+      "Skill(update-config)",
+      "Bash(npm run *)",
+      "Bash(npm i *)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('projectId:', d.get\\('projectId'\\)\\); print\\('databaseId:', d.get\\('firestoreDatabaseId','\\(default\\)'\\)\\)\")",
+      "Bash(firebase --version)",
+      "Bash(npm list *)",
+      "Bash(node -e \"const pkg = require\\('./package.json'\\); console.log\\('firebase:', pkg.dependencies?.firebase || pkg.devDependencies?.firebase || 'not found'\\)\")",
+      "Bash(node scripts/seed-empresas.mjs)",
+      "Bash(npx kill-port *)",
+      "Bash(cmd /c \"for /f \\\\\"tokens=5\\\\\" %a in \\('netstat -aon ^| findstr :3000'\\) do taskkill /f /pid %a\")",
+      "Bash(npx vite *)",
+      "PowerShell(Set-ExecutionPolicy *)",
+      "Bash(firebase deploy *)",
+      "PowerShell(firebase deploy *)",
+      "PowerShell(npx firebase-tools deploy)"
     ]
   }
 }
